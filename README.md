@@ -15,3 +15,7 @@ vLLM - official documentation
 <a href="https://towardsdev.com/vllm-a-quick-start-cf1c48aa5890">
 vLLM - medium
 </a>
+
+<a href="https://www.trychroma.com/research/evaluating-chunking">
+Chunking strategies
+</a>
