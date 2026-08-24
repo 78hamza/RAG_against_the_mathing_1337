@@ -13,4 +13,3 @@ class MinimalSearchResults(BaseModel):
 class MinimalAnswer(MinimalSearchResults):
     """represents teh search results and answers."""
     answer: str
-
