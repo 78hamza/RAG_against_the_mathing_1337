@@ -8,7 +8,6 @@ class Chunk:
             self.get_data_lines.splitlines(keepends=True)
         )
         self.max_chunk_size: int = 2000
-        print(self.data)
  
     @property
     def get_data_lines(self) -> str:
@@ -20,7 +19,15 @@ class Chunk:
             return ""
 
     def is_header(self, line: str) -> bool:
-        return "#" in line or "##" in line
+        # todo:
+            # we need to count how many of # in the line
+            # we accept #, ## and ###
+        if '#' not in line:
+            return False
+
+        dashes_len = len(line) - len(line.lstrip('#'))
+        return not dashes_len > 3
+ 
 
     def check_fense(self, line: str) -> bool:
         return "```\n" in line or "```" in line
@@ -60,7 +67,7 @@ def get_data(file_path: str):
     return data
 
 
-def test_chunking(chunks: list[tuple[int, int]], data: str) -> bool:
+def test_chunking(chunks: list[tuple[int, int]], data: str) -> None:
     # for ch in chunks:
     #     raw = data[ch[0]:ch[1]]
     #     if raw[0] != "#" and raw[0] != "##":
@@ -83,13 +90,12 @@ def main():
     chunker = Chunk(file_path)
 
     # markdown chunking
-    # res = chunker.markdown_chunk()
+    res = chunker.markdown_chunk()
 
-    # data = get_data(file_path)
-    # print(test_chunking(res, data))
+    data = get_data(file_path)
+    test_chunking(res, data)
 
     return "program ends"
-
 
     
 if __name__ == "__main__":
