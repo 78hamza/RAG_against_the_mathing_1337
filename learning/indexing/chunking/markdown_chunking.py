@@ -1,13 +1,14 @@
 from typing import List, Any, Tuple
 import sys
 
-class Chunk:
-    def __init__(self, file_path: str) -> None:
+class Chunker:
+    def __init__(self, file_path: str, seps: list[str]) -> None:
         self.file_path: str = file_path
         self.data: List[str] = (
             self.get_data_lines.splitlines(keepends=True)
         )
         self.max_chunk_size: int = 2000
+        self.raw_data: str = self.load_raw_data  # I need this one for the splitter
  
     @property
     def get_data_lines(self) -> str:
@@ -16,7 +17,23 @@ class Chunk:
                 d = f.read()
             return d
         except (PermissionError, FileNotFoundError, ValueError) as e:
-            return ""
+            return "" # in this moment i will just returns an empty string maybe later i will use logs
+
+    @property
+    def load_raw_data(self) -> str:
+        """
+        Loads the raw data from the file path.
+
+        Returns:
+            A string of raw data loaded from the file.
+        """
+        try: 
+            with open(self.file_path, 'r') as f:
+                raw_data = f.read()
+            return raw_data
+        except (PermissionError, FileNotFoundError, ValueError) as e:
+            return "" # in this moment i will just returns an empty string maybe later i will use logs
+ 
 
     def is_header(self, line: str) -> bool:
         # todo:
@@ -32,6 +49,53 @@ class Chunk:
     def check_fense(self, line: str) -> bool:
         return "```\n" in line or "```" in line
 
+    def check_chunks_size(self, ) -> None:
+        """
+        Checks the chunk size for long chunks
+        that exceed the max_chunk_size
+        """
+        chunks = self.markdown_chunk()
+
+        for chunk in chunks:
+            size = chunk[1] - chunk[0]
+            if size > self.max_chunk_size:
+                chunks.clear()
+                chunks.extend(self.splitter(chunk))
+
+    def splitter(
+        self,
+        chunk_range: Tuple[int, int],
+        seps: list[str]
+    ) -> list[Tuple[int, int]]:
+        """
+        The splitter for long chunks.
+
+        Args:
+            - chunk_ranges: A list of (start, end) ranges.
+            - seps: A list of seperators.
+
+        Return:
+            A new updated list of chunk ranges
+            respects the max_chunk_range.
+        """
+        size = chunk_range[1] - chunk_range[0]
+        new_chunks: list[Tuple[int, int]] = []
+        if (
+            size <= self.max_chunk_size
+            or
+            not seps
+        ):
+            return []
+        sep = seps.pop()
+        # we add the len of the sep, 
+        # because we include the sep in the previous chunk
+        sep_index = (
+            self.raw_data.find(sep, chunk_range[0], chunk_range[1])
+            + len(sep)
+        )
+        # we split the ranges now
+        
+        return []
 
     def markdown_chunk(self) -> List[Tuple[int, int]]:
         """Returns a list of chunks with (start, end)."""
@@ -76,7 +140,7 @@ def test_chunking(chunks: list[tuple[int, int]], data: str) -> None:
     # return True
     for i, ch in enumerate(chunks, 1):
         print('\n')
-        print(f"chunk {i}:")
+        print(f"chunk {ch} {i}:")
         text = data[ch[0]:ch[1]]
         print(text)
         print(len(text))
@@ -86,8 +150,8 @@ def test_chunking(chunks: list[tuple[int, int]], data: str) -> None:
 def main():
     print("---------- Chunking Building ------------\n\n")
     file_path = sys.argv[1]
-    
-    chunker = Chunk(file_path)
+ 
+    chunker = Chunker(file_path)
 
     # markdown chunking
     res = chunker.markdown_chunk()
