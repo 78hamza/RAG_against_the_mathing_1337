@@ -29,8 +29,9 @@ def range_splitter(
 
     while size <= max_size:
         half: float = size / 2
+        # here where i have to found a mechanism of splitting now these ranges
         new_range: Tuple[int, int]= ()
-        
+
     return []
 
 
