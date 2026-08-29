@@ -1,0 +1,76 @@
+*This project has been created as part of the 42 curriculum by hbouzian.*
+
+# NetPractice
+
+## Description
+
+NetPractice is a practical introduction to TCP/IP networking. Instead of writing code, you configure small simulated networks through a browser-based interface: assigning IP addresses, choosing subnet masks, and filling in routing tables so that hosts can reach each other.
+
+The project consists of 10 levels of increasing difficulty. Each level presents a broken network diagram with one or more goals, such as "host A needs to communicate with host B". The task is to edit the unlocked fields until every goal reports OK. Early levels cover addressing on a single network segment; later levels introduce switches, multiple routers, static routes, default routes, and access to the Internet.
+
+The goal is to understand how a machine decides whether a destination is directly reachable or has to be handed to a gateway, and how routers pass packets toward networks they are not directly attached to.
+
+## Instructions
+
+The networks are simulated and run entirely in the browser. No compilation is required.
+
+1. Download and extract the project archive from the project page.
+
+2. From inside the extracted folder, launch the local web server:
+
+```
+./run.sh
+```
+
+The script picks a free port and opens your default browser automatically.
+
+3. If `run.sh` does not work, start the server manually:
+
+```
+python3 -m http.server 49242
+```
+
+Then open `http://localhost:49242` in your browser. Any free port number works.
+
+4. On the welcome page, select the **Training** tab and enter your intranet login. This is required: the levels are generated from your login, and Moulinette uses it to verify your configuration. The **Evaluation** tab generates random configurations and is useful for practising under time pressure.
+
+5. Solve each level by editing the unshaded fields, then press **Check again** to verify. The log panel at the bottom right explains why a configuration fails.
+
+6. Before moving to the next level, press **Get my config** to export that level's configuration.
+
+## Submission
+
+Ten exported configuration files must be placed at the root of the repository, one per level. Export each one with the **Get my config** button before advancing, and double-check the file names.
+
+During the defense, three randomly generated levels must be solved within a limited time. No external tools are allowed; a simple calculator such as `bc` is tolerated.
+
+## Resources
+
+### Networking concepts studied
+
+- **TCP/IP addressing** — the 32-bit IPv4 address, dotted decimal notation, the split between network bits and host bits
+- **Subnet masks** — CIDR notation and dotted decimal equivalents, block sizes, network and broadcast addresses, usable host ranges
+- **Subnetting** — dividing an allocation into smaller non-overlapping networks, sizing by host count or subnet count
+- **Default gateways** — why a host and its gateway must belong to the same subnet
+- **Routers and switches** — a switch is transparent and does not separate networks; each router interface belongs to a different network
+- **Routing tables** — static routes, next-hop selection, the default route `0.0.0.0/0`, and first-match route evaluation
+- **Reserved addresses** — network and broadcast addresses, the loopback range, and the private ranges defined in RFC 1918
+- **OSI layers** — where addressing (layer 3) sits relative to framing (layer 2) and ports (layer 4)
+
+### References
+
+- [ipcisco.com — IP Subnetting and Subnetting Examples](https://ipcisco.com/lesson/ip-subnetting-and-subnetting-examples/)
+- Emad Nashat's Arabic networking playlist on YouTube (ITdoes) — networking fundamentals, OSI model, subnetting, NAT, VLAN
+- RFC 1918 — private address allocation
+- `netstat -rn`, `ifconfig`, and `arp -a` on a real machine, to compare the simulator against actual routing tables
+
+### Use of AI
+
+An AI assistant (Claude) was used as a study aid, not as a solver. Specifically:
+
+- Checking subnet decode exercises: given an IP and a prefix, verifying my own calculations of block size, network address, broadcast address, and usable range
+- Explaining concepts I had watched in video form but not fully understood, such as why a gateway must be in the same subnet as the host, and why a router cannot use its own interface as a next hop
+- Helping me read and interpret the simulator's log output, so that I could locate the failing device and field myself
+- Reviewing the structure of this README against the subject requirements
+
+Level solutions were entered and verified by me in the simulator. The concepts above were re-derived by hand until I could apply them without assistance, since the defense requires solving unseen levels under time pressure with no tools.
