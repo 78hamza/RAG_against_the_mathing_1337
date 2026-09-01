@@ -1,0 +1,31 @@
+alright now these my observations:
+
+
+->  not all chunks are splitter from def, class but what i am seeing is that they splitted by code blocks (def, class, with, if, etc)
+-> also there is some of chunks like this: `"""\n\n` and `FP8_MIN: tl.constexpr = float8_info.min,\n\tFP8_MAX: tl.constexpr = float8_info.max,\n):`
+, these i see them small like these are there spans; (64076, 64088), (13507, 13600)
+-> now there is also some of chunks are cutted inside the code blocks and some how it ends like sometimes in the middle of code block that first line of it i mean
+---
+-> for the chunks size this the avg: 821
+
+ --------------------------------------------------------------
+
+ ok now we want start desciding which strategy we gonna follow for chunking these python code documents
+ 
+ so we have to answer to these questions:
+ 
+ What's a boundary in Python? def, class, decorators, module-level code. State the rule.
+Which level? Top-level only, or nested methods too? A class with 20 methods blows past 2000 as one chunk.
+How do you find the end of a block? Markdown gave you the next header. Python gives you... what?
+Does the class name follow its methods? (The breadcrumb question, and it matters more here since questions quote identifiers.)
+Where does module-level code go? Your data showed it's a valid target.
+Separator hierarchy for the oversized fallback — what's the right order for code?
+What about non-parsing files? If you use ast, some files will raise.
+
+
+---------->
+
+1. 
+#### for the boundaries rule i will set:
+import section -> class -> def -> if/else -> for/while -> fixed size. 
+
