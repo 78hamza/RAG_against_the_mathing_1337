@@ -1,7 +1,7 @@
 import sys
 
 
-class ChunkerMarkdown:
+class MarkdownChunker:
     def __init__(self, file_path: str) -> None:
         self.file_path: str = file_path
         self.data: list[str] = (
@@ -40,7 +40,7 @@ class ChunkerMarkdown:
             return ""   # Same here
  
 
-    def is_header(self, line: str) -> bool:
+    def is_boundary(self, line: str) -> bool:
         """Helper method to check if the header"""
         if '#' not in line:
             return False
@@ -206,7 +206,7 @@ class ChunkerMarkdown:
             if self.check_fense(line):
                 is_fense = not is_fense
             if (
-                self.is_header(line)
+                self.is_boundary(line)
                 and
                 pos > start_section
                 and
@@ -292,7 +292,7 @@ if __name__ == "__main__":
         file_path = sys.argv[1]
         mcs = int(sys.argv[2])
         seps = ["\n\n", "\n", " "]
-        chunker = ChunkerMarkdown(file_path)
+        chunker = MarkdownChunker(file_path)
 
         spans = chunker.markdown_chunk(
             mcs,
