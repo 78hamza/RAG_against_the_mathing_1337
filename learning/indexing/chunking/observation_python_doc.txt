@@ -27,5 +27,15 @@ What about non-parsing files? If you use ast, some files will raise.
 
 1. 
 #### for the boundaries rule i will set:
-import section -> class -> def -> if/else -> for/while -> fixed size. 
+import sections -> class -> def -> if/else -> for/while -> fixed size. 
 
+#### The end of a block is the line of the end of the chunk selected
+
+#### the class name follow its method for the respected chunk found
+
+
+<-> the idea in my head now to chunk these file, is we start by the rules above to chunk the document, 
+then we fall into the recusive character text spliting and the seps i am thiking about:
+- new lines
+- spases
+- fixed_chunk_size
