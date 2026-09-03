@@ -1,12 +1,12 @@
 from markdown_chunking import MarkdownChunker
 
+
 import sys
 
 
 class PythonChunker(MarkdownChunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
-
 
     def is_boundary(self, line: str) -> bool:
         """
@@ -18,17 +18,18 @@ class PythonChunker(MarkdownChunker):
         Returns:
             boolean: True if line respects the boundaries and False otherwise
         """
-        class_line: bool = line.startswith('class ')
-        def_line: bool = line.startswith('def ')
-        import_line: bool = line.startswith('import ') or line.startswith('from ')
+        stripped = line.lstrip()
+        class_line: bool = stripped.startswith('class ')
+        def_line: bool = stripped.startswith(('def ', 'async def '))
 
-        return (class_line or def_line or import_line)
+        return (class_line or def_line)
 
+    def is_decorator(self, line: str) -> bool:
+        """check if the line is a decorator."""
+        stripped = line.lstrip()
+        return stripped.startswith('@')
 
-    def document_specific_splitter(
-            self,
-            max_chunk_size: int,       
-    ) -> list[tuple[int, int]]:
+    def document_specific_splitter(self) -> list[tuple[int, int]]:
         """we cut by this specific boundaries:
 
         - top level class, top level def and methods inside the classes
@@ -47,21 +48,33 @@ class PythonChunker(MarkdownChunker):
         """
         spans: list[tuple[int, int]] = []
 
-
         start_section = 0
+        decorators: list[int] = []  # stack the decorators lmao
         pos = 0
         for line in self.data:
-            # todo:
-            #   - find a way to merge teh imports
-            if self.is_boundary(line) and pos > start_section:
-                # find a way for indent chunking not this sample one
-                spans.append((start_section, pos)) 
-                start_section = pos
+            if self.is_decorator(line):
+                decorators.append(pos)
+            if (
+                self.is_boundary(line)
+                and
+                pos > start_section
+            ):
+                if decorators:
+                    pending_pos = decorators[0]
+                    spans.append((start_section, pending_pos))
+                    start_section = pending_pos
+                    decorators.clear()  # for later usage
+                else:
+                    spans.append((start_section, pos)) 
+                    start_section = pos
             pos += len(line)
 
-    # for the recursive spliting we gonnna reuse the method in the markdown chunker
+        spans.append((start_section, pos))
         return spans
 
+    def recursive_splitter(self)
+
+    
 
 def check_spans(spans: list[tuple[int, int]], text: str) -> dict[tuple[int, int], str]:
     res: dict[tuple[int, int], str] = {}
@@ -82,10 +95,10 @@ if __name__ == "__main__":
         chunker = PythonChunker(file_path)
         
 
-        spans = chunker.document_specific_splitter(max_chunk_size)
+        spans = chunker.document_specific_splitter()
 
         txts = check_spans(spans, chunker.raw_data)
-
+        
         for i in range(10):
             sp = spans[i]
             txt = txts.get(sp, "")

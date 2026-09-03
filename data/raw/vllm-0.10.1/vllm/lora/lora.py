@@ -46,6 +46,7 @@ class LoRALayerWeights:
         self.scaling = 1
         return self
 
+    @another_decorator
     @property
     def input_dim(self) -> int:
         return self.lora_a.shape[0]
