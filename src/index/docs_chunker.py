@@ -34,18 +34,7 @@ class ChunkerMarkdown(Chunker):
             - text: the raw text.
             - sep: the seperator string/char to cut from.
         """
-        candidate: list[int] = [span[0]]
-
-        start, end = span[0], span[1]
-        while True:
-            i = text.find(sep, start, end)
-            if i == -1:
-                break
-            else:
-                start = i + len(sep)
-                candidate.append(start)
-        candidate.append(end)
-        return candidate
+        return super().get_candidate(span, text, sep)
 
     def splitter(
         self,
@@ -185,8 +174,7 @@ class ChunkerMarkdown(Chunker):
 
         return chunks
 
-
-    def markdown_chunk(
+    def chunks(
         self,
         max_chunk_size: int,
         seps: list[str]
@@ -201,26 +189,7 @@ class ChunkerMarkdown(Chunker):
             - max_chunk_size: the ceil of the max chunk size.
             - seps: A list of seperators needed in the second mechanisme.
         """
-        final_chunks: list[tuple[int, int]] = []
-
-        text = self.load_raw_data
-        document_based_chunks = self.document_structure_based_splitter()
-        if not document_based_chunks:
-            return []
-
-        for span in document_based_chunks:
-            size = span[1] - span[0]
-            if size <= max_chunk_size:
-                final_chunks.append(span)
-            else:
-                final_chunks.extend(self.recursive_splits(
-                    span,
-                    text,
-                    max_chunk_size,
-                    seps
-                ))
-
-        return final_chunks
+        return super().chunks(max_chunk_size, seps)
 
 
 if __name__ == "__main__":
@@ -259,7 +228,7 @@ if __name__ == "__main__":
         seps = ["\n\n", "\n", " "]
         chunker = ChunkerMarkdown(file_path)
 
-        spans = chunker.markdown_chunk(
+        spans = chunker.chunks(
             mcs,
             seps
         )

@@ -5,10 +5,10 @@ class Chunker(ABC):
     """Abstract Base Class for the Chunker."""
     def __init__(self, file_path: str) -> None:
         self.file_path: str = file_path
+        self.raw_data: str = self.load_raw_data
         self.data: list[str] = (
             self.raw_data.splitlines(keepends=True)
         )
-        self.raw_data: str = self.load_raw_data
 
     @property
     def load_raw_data(self) -> str:
@@ -57,7 +57,18 @@ class Chunker(ABC):
             - text: the raw text.
             - sep: the seperator string/char to cut from.
         """
-        pass
+        candidate: list[int] = [span[0]]
+
+        start, end = span[0], span[1]
+        while True:
+            i = text.find(sep, start, end)
+            if i == -1:
+                break
+            else:
+                start = i + len(sep)
+                candidate.append(start)
+        candidate.append(end)
+        return candidate
 
     @abstractmethod
     def splitter(
@@ -120,3 +131,40 @@ class Chunker(ABC):
             - seps: the list of separators.
         """
         pass
+
+    @abstractmethod
+    def chunks(
+        self,
+        max_chunk_size: int,
+        seps: list[str]
+    ) -> list[tuple[int, int]]:
+        """
+        The markdown chunker, I combine two different approaches
+        and mechanisme of chunkint;
+            -> the document structure based splitting.
+            -> the recursive character text splitting.
+
+        Args:
+            - max_chunk_size: the ceil of the max chunk size.
+            - seps: A list of seperators needed in the second mechanisme.
+        """
+        final_chunks: list[tuple[int, int]] = []
+
+        text = self.load_raw_data
+        document_based_chunks = self.document_structure_based_splitter()
+        if not document_based_chunks:
+            return []
+
+        for span in document_based_chunks:
+            size = span[1] - span[0]
+            if size <= max_chunk_size:
+                final_chunks.append(span)
+            else:
+                final_chunks.extend(self.recursive_splits(
+                    span,
+                    text,
+                    max_chunk_size,
+                    seps
+                ))
+
+        return final_chunks
