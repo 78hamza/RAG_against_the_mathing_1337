@@ -1,46 +1,14 @@
+from src.index.chunker import Chunker
+
+
 import sys
 
 
-class ChunkerMarkdown:
+class ChunkerMarkdown(Chunker):
     def __init__(self, file_path: str) -> None:
-        self.file_path: str = file_path
-        self.data: list[str] = (
-            self.load_data.splitlines(keepends=True)
-        )
-        self.raw_data: str = self.load_raw_data
-
+        super().__init__(file_path)
  
-    @property
-    def load_data(self) -> str:
-        """
-        Loads the data for spliting it by '\n', and gets
-        a list of lines.
-        """
-        try:
-            with open(self.file_path, 'r') as f:
-                d = f.read()
-            return d
-        except (PermissionError, FileNotFoundError, ValueError):
-            return ""   # Here I will check what is the best output
-
-
-    @property
-    def load_raw_data(self) -> str:
-        """
-        Loads the raw data from the file path.
-
-        Returns:
-            A string of raw data loaded from the file.
-        """
-        try: 
-            with open(self.file_path, 'r') as f:
-                raw_data = f.read()
-            return raw_data
-        except (PermissionError, FileNotFoundError, ValueError):
-            return ""   # Same here
- 
-
-    def is_header(self, line: str) -> bool:
+    def is_boundary(self, line: str) -> bool:
         """Helper method to check if the header"""
         if '#' not in line:
             return False
@@ -51,7 +19,6 @@ class ChunkerMarkdown:
     def check_fense(self, line: str) -> bool:
         """Helper to check if we are in fense."""
         return "```\n" in line or "```" in line
-
 
     def get_candidate(
         self,
@@ -80,7 +47,6 @@ class ChunkerMarkdown:
         candidate.append(end)
         return candidate
 
-    
     def splitter(
         self,
         span: tuple[int, int],
@@ -187,8 +153,7 @@ class ChunkerMarkdown:
 
         return out
 
-
-    def document_based_splitter(self) -> list[tuple[int, int]]:
+    def document_structure_based_splitter(self) -> list[tuple[int, int]]:
         """
         The document-structure based splitter mechanisme,
         returns a list of chunks with (start, end).
@@ -206,7 +171,7 @@ class ChunkerMarkdown:
             if self.check_fense(line):
                 is_fense = not is_fense
             if (
-                self.is_header(line)
+                self.is_boundary(line)
                 and
                 pos > start_section
                 and
@@ -239,7 +204,7 @@ class ChunkerMarkdown:
         final_chunks: list[tuple[int, int]] = []
 
         text = self.load_raw_data
-        document_based_chunks = self.document_based_splitter()
+        document_based_chunks = self.document_structure_based_splitter()
         if not document_based_chunks:
             return []
 

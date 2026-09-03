@@ -1,10 +1,10 @@
-from markdown_chunking import MarkdownChunker
+from src.index.chunker import Chunker
 
 
 import sys
 
 
-class PythonChunker(MarkdownChunker):
+class PythonChunker(Chunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
 
@@ -29,7 +29,9 @@ class PythonChunker(MarkdownChunker):
         stripped = line.lstrip()
         return stripped.startswith('@')
 
-    def document_specific_splitter(self) -> list[tuple[int, int]]:
+    def document_structure_based_splitter(
+        self
+    ) -> list[tuple[int, int]]:
         """we cut by this specific boundaries:
 
         - top level class, top level def and methods inside the classes
