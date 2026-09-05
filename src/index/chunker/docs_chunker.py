@@ -4,7 +4,7 @@ from src.index.chunker import Chunker
 import sys
 
 
-class ChunkerMarkdown(Chunker):
+class MarkdownChunker(Chunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
  
@@ -226,7 +226,7 @@ if __name__ == "__main__":
         file_path = sys.argv[1]
         mcs = int(sys.argv[2])
         seps = ["\n\n", "\n", " "]
-        chunker = ChunkerMarkdown(file_path)
+        chunker = MarkdownChunker(file_path)
 
         spans = chunker.chunks(
             mcs,
