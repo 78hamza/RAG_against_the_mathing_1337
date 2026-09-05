@@ -1,4 +1,4 @@
-from src.index.chunker import Chunker
+from src.index.chunker.chunker_base import Chunker
 
 
 import sys
