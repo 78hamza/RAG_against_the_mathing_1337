@@ -31,7 +31,9 @@ class Tokenizer:
         for c in chunks:
             txt = self.raw_text[c[0]:c[1]]
             tokens = re.findall(r'[a-zA-Z0-9]', txt)
-            res[]
+            res['chunk']['tokens'] = tokens
+            res['chunk']['start'] = c[0]
+            res['chunk']['end'] = c[1]
 
 
 
