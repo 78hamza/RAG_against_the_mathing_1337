@@ -1,9 +1,6 @@
 from src.index.chunker.chunker_base import Chunker
 
 
-import sys
-
-
 class MarkdownChunker(Chunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
@@ -193,6 +190,9 @@ class MarkdownChunker(Chunker):
 
 
 if __name__ == "__main__":
+    import sys
+
+
     def check_spans_start_end(spans: list[tuple[int, int]]) -> bool:
         for i in range(len(spans) - 1):
             sp, next_sp = spans[i], spans[i + 1]

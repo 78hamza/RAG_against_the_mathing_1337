@@ -1,9 +1,6 @@
 from src.index.chunker.chunker_base import Chunker
 
 
-import sys
-
-
 class PythonChunker(Chunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
@@ -124,6 +121,9 @@ class PythonChunker(Chunker):
 
  
 if __name__ == "__main__":
+    import sys
+
+
     def check_spans_start_end(spans: list[tuple[int, int]]) -> bool:
         for i in range(len(spans) - 1):
             sp, next_sp = spans[i], spans[i + 1]
@@ -182,28 +182,6 @@ if __name__ == "__main__":
         print(f"Is the spans start end correct sequencied: {check_spans_start_end(spans)}")
         
         print("\n\nLet's see for python chunking")
-    
-        
+
+
     main()
-
-# if __name__ == "__main__":
-#     try:
-#         file_path = sys.argv[1]
-#         max_chunk_size = int(sys.argv[2])
-
-#         chunker = PythonChunker(file_path)
-        
-
-#         spans = chunker.document_specific_splitter()
-
-#         txts = check_spans(spans, chunker.raw_data)
-        
-#         for i in range(10):
-#             sp = spans[i]
-#             txt = txts.get(sp, "")
-#             print(f"span: ({sp}) ->\n{txt}")
-            
-
-
-#     except Exception as e:
-#         print(e)
