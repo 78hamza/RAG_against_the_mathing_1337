@@ -81,9 +81,9 @@ class PythonChunker(Chunker):
         candidate is a list of accepted cut points from the text
     
         Args:
-            - span: the tuple of (start, end).
-            - text: the raw text.
-            - sep: the seperator string/char to cut from.
+            span: the tuple of (start, end).
+            text: the raw text.
+            sep: the seperator string/char to cut from.
         """
         return super().get_candidate(span, text, sep)
 
@@ -94,6 +94,19 @@ class PythonChunker(Chunker):
         max_chunk_size: int,
         seps: list[str]
     ) -> list[tuple[int, int]]:
+        """
+        The splitter for long chunks, using the recursive character
+        text splitter technique.
+
+        Args:
+            chunk_ranges: A list of (start, end) ranges.
+            max_chunk_size: the max chunk size of a single chunk.
+            seps: A list of seperators.
+
+        Return:
+            A new updated list of chunk ranges
+            respects the max_chunk_range.
+        """
         return super().splitter(span, text, max_chunk_size, seps)
 
     def split_by_fixed_size(
@@ -101,6 +114,17 @@ class PythonChunker(Chunker):
         span: tuple[int, int],
         max_chunk_size: int
     ) -> list[tuple[int, int]]:
+        """
+        The fall back function if the separators list is empty
+        we fall back to fixed cutting size.
+
+        Args:
+            span: the tuple of (start, end).
+            max_chunk_size: the max chunk size.
+
+        Returns:
+            A list of spans.
+        """
         return super().split_by_fixed_size(span, max_chunk_size)
        
     def recursive_splits(
@@ -110,6 +134,16 @@ class PythonChunker(Chunker):
         max_chunk_size: int,
         seps: list[str]
     ) -> list[tuple[int, int]]:
+        """
+        The actually recusion function for the recursion text
+        character spliting mechanism
+
+        Args:
+            span: the tuple of (start, end).
+            text: the raw text data.
+            max_chunk_size: the max chunk size.
+            seps: the list of separators.
+        """
         return super().recursive_splits(span, text, max_chunk_size, seps)
 
     def chunks(
@@ -117,6 +151,16 @@ class PythonChunker(Chunker):
         max_chunk_size: int,
         seps: list[str]
     ) -> list[tuple[int, int]]:
+        """
+        The markdown chunker, I combine two different approaches
+        and mechanisme of chunkint;
+            -> the document structure based splitting.
+            -> the recursive character text splitting.
+
+        Args:
+            max_chunk_size: the ceil of the max chunk size.
+            seps: A list of seperators needed in the second mechanisme.
+        """
         return super().chunks(max_chunk_size, seps)
 
  

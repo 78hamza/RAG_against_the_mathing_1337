@@ -17,14 +17,125 @@
 
 import sys
 import os
+import json
 from typing import Any
 
 
-def get_corpus(href: str) -> dict[Any, Any]:
-    res: dict[Any, Any] = {}
+from src.index.chunker.docs_chunker import MarkdownChunker
+from src.index.chunker.python_chunker import PythonChunker
+from src.index.tokenizer import tokenizer
 
 
-    return res
+class Corpus:
+    def __init__(self, corpus_path: str) -> None:
+        self.corpus_path = corpus_path
+        self.res: dict[str, dict[str, Any]]
+        self.markdown_files: list[str] = self.load_markdown_files
+        self.python_files: list[str] = self.load_python_files
+
+        
+    @property
+    def load_markdown_files(self) -> list[str]:
+        """
+        Loads all the markdown files from the data collection.
+
+        Returns:
+            A list of absolute file paths.
+        """
+        res: list[str] = []
+        files_elements = os.walk(self.corpus_path)
+    
+        for i in files_elements:
+            files = i[-1]
+            for file in files:
+                _ , extension = os.path.splitext(file)
+                if extension.lower() == ".md":
+                    res.append(os.path.abspath(file))
+        return res
+
+    @property
+    def load_python_files(self) -> list[str]:
+        """
+        Loads all the python files from the data collection.
+
+        Returns:
+            A list of absolute file paths.
+        """
+        res: list[str] = []
+        files_elements = os.walk(self.corpus_path)
+    
+        for i in files_elements:
+            files = i[-1]
+            for file in files:
+                _ , extension = os.path.splitext(file)
+                if extension.lower() == ".py":
+                    res.append(os.path.abspath(file))
+        return res
+
+    def markdown_chunks(
+        self,
+        file_path: str,
+        mcs: int,
+        seps: list[str]
+    ) -> list[tuple[int, int]]:
+        """
+        Chunks markdown files, MarkdownChunker moduel
+
+        Args:
+            file_path: the source file.
+            mcs: max chunk size.
+            seps: the list of separators.
+
+        Returns:
+            A list of tuple chunks.
+        """
+        chunker = MarkdownChunker(file_path)
+        return chunker.chunks(mcs, seps)
+
+    def python_chunks(
+        self,
+        file_path: str,
+        mcs: int,
+        seps: list[str]
+    ) -> list[tuple[int, int]]:
+        """
+        Chunks python files, PythonChunker moduel
+
+        Args:
+            file_path: the source file.
+            mcs: max chunk size.
+            seps: the list of separators.
+
+        Returns:
+            A list of tuple chunks.
+        """
+        chunker = PythonChunker(file_path)
+        return chunker.chunks(mcs, seps)
+
+    def get_chunks_tokenize(self):
+        pass
+
+    def generate_res(self):
+        pass
+
+    def generate(self, dest: str) -> None:
+        """
+        Generate the output file of chunking and tokenizing the corpus.
+
+        Args:
+            dest: the destination path.
+        """
+        try:
+            with open(dest, 'w+') as f:
+                json.dump(self.res, f)
+        except (
+            PermissionError,
+            FileNotFoundError,
+            FileExistsError
+        ) as e:
+            raise ValueError(e)
+    
+    
 
 
 if __name__ == "__main__":

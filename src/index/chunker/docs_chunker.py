@@ -27,9 +27,9 @@ class MarkdownChunker(Chunker):
         candidate is a list of accepted cut points from the text
 
         Args:
-            - span: the tuple of (start, end).
-            - text: the raw text.
-            - sep: the seperator string/char to cut from.
+            span: the tuple of (start, end).
+            text: the raw text.
+            sep: the seperator string/char to cut from.
         """
         return super().get_candidate(span, text, sep)
 
@@ -45,9 +45,9 @@ class MarkdownChunker(Chunker):
         text splitter technique.
 
         Args:
-            - chunk_ranges: A list of (start, end) ranges.
-            - max_chunk_size: the max chunk size of a single chunk.
-            - seps: A list of seperators.
+            chunk_ranges: A list of (start, end) ranges.
+            max_chunk_size: the max chunk size of a single chunk.
+            seps: A list of seperators.
 
         Return:
             A new updated list of chunk ranges
@@ -85,8 +85,8 @@ class MarkdownChunker(Chunker):
         we fall back to fixed cutting size.
 
         Args:
-            - span: the tuple of (start, end).
-            - max_chunk_size: the max chunk size.
+            span: the tuple of (start, end).
+            max_chunk_size: the max chunk size.
 
         Returns:
             A list of spans.
@@ -121,10 +121,10 @@ class MarkdownChunker(Chunker):
         character spliting mechanism
 
         Args:
-            - span: the tuple of (start, end).
-            - text: the raw text data.
-            - max_chunk_size: the max chunk size.
-            - seps: the list of separators.
+            span: the tuple of (start, end).
+            text: the raw text data.
+            max_chunk_size: the max chunk size.
+            seps: the list of separators.
         """
         out: list[tuple[int,int]] = []
 
@@ -135,7 +135,11 @@ class MarkdownChunker(Chunker):
             if (sp[1] - sp[1] <= max_chunk_size):
                 out.append(sp)
             else:
-                out.extend(self.recursive_splits(sp, text, max_chunk_size, seps[1:]))
+                out.extend(
+                    self.recursive_splits(
+                        sp, text, max_chunk_size, seps[1:]
+                    )
+                )
 
         return out
 
@@ -183,8 +187,8 @@ class MarkdownChunker(Chunker):
             -> the recursive character text splitting.
 
         Args:
-            - max_chunk_size: the ceil of the max chunk size.
-            - seps: A list of seperators needed in the second mechanisme.
+            max_chunk_size: the ceil of the max chunk size.
+            seps: A list of seperators needed in the second mechanisme.
         """
         return super().chunks(max_chunk_size, seps)
 
