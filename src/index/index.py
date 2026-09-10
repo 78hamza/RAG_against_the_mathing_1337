@@ -7,7 +7,5 @@ import json
 
 
 class Indexer:
-    def __init__(
-        
-    ) -> None:
+    def __init__(self) -> None:
         pass
