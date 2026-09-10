@@ -12,6 +12,8 @@
 # 3. for each file we chunks it and append it to the container that we gonna return
 # 4. and we do the same thing for the markdown files
 
+# so we need to know the methods that we gonna needs for this mission:
+# -> 
 
 import sys
 import os
@@ -22,3 +24,9 @@ def get_corpus(href: str) -> dict[Any, Any]:
     res: dict[Any, Any] = {}
 
     return res
+
+
+if __name__ == "__main__":
+    corpus_path = sys.argv[1]
+    res = os.walk(corpus_path)
+    print(res, type(res))
