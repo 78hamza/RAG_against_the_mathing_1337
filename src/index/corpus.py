@@ -33,24 +33,29 @@ class Corpus:
         self.markdown_files: list[str] = self.load_markdown_files
         self.python_files: list[str] = self.load_python_files
 
-        
+       
     @property
     def load_markdown_files(self) -> list[str]:
         """
         Loads all the markdown files from the data collection.
 
+        Here i will choose files in the root directory, and
+        the files under the docs directory.
+
         Returns:
             A list of absolute file paths.
         """
         res: list[str] = []
-        files_elements = os.walk(self.corpus_path)
-    
-        for i in files_elements:
-            files = i[-1]
-            for file in files:
-                _ , extension = os.path.splitext(file)
-                if extension.lower() == ".md":
-                    res.append(os.path.abspath(file))
+
+        root_files = os.listdir(self.corpus_path)
+        docs_path = os.join(self.corpus_path, 'docs')
+        docs_fils = os.walk(docs_path)
+
+        for file in root_files:
+            res.append(os.path.join(self.corpus_path, file))
+
+        for i in docs_fils:
+            path = os.path.join(i[0], i[-1])
         return res
 
     @property
@@ -63,11 +68,11 @@ class Corpus:
         """
         res: list[str] = []
         files_elements = os.walk(self.corpus_path)
-    
+
         for i in files_elements:
             files = i[-1]
             for file in files:
-                _ , extension = os.path.splitext(file)
+                _, extension = os.path.splitext(file)
                 if extension.lower() == ".py":
                     res.append(os.path.abspath(file))
         return res
@@ -134,8 +139,6 @@ class Corpus:
             FileExistsError
         ) as e:
             raise ValueError(e)
-    
-    
 
 
 if __name__ == "__main__":
