@@ -1,7 +1,0 @@
-Assign each chunk a stable id — you have (file_path, start, end), use that.
-Build the inverted index — for each chunk's token list, for each token, add the chunk id to that token's postings, incrementing a per-chunk count. Structure: {token: {chunk_id: count}}.
-Compute per-chunk length — token count per chunk (needed for avgdl and BM25's length normalization).
-Compute avgdl — mean chunk length across the whole corpus.
-Compute df per token — free, it's just len(postings[token]).
-Store chunk metadata separately — chunk_id → (file_path, start, end), so you can emit results without touching text again.
-Persist all of it to data/processed/ — this is the step that makes index and search separate processes.

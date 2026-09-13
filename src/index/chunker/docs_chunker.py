@@ -53,27 +53,8 @@ class MarkdownChunker(Chunker):
             A new updated list of chunk ranges
             respects the max_chunk_range.
         """
-        spans: list[tuple[int, int]] = []
-        candidate: list[int] = self.get_candidate(span, text, seps[0])
+        return super().splitter(span, text, max_chunk_size, seps)
 
-        piece_start = candidate[0]
-        further_stop = candidate[0]
-        for i in range(candidate.index(piece_start) + 1, len(candidate)):
-            c = candidate[i]
-            if (c - piece_start) <= max_chunk_size:
-                further_stop = c
-            else:
-                if further_stop > piece_start:
-                    spans.append((piece_start, further_stop))
-                piece_start = further_stop
-                if (c - piece_start) > max_chunk_size:
-                    spans.append((piece_start, c))
-                    piece_start, further_stop = c, c
-        if further_stop > piece_start:
-            spans.append((piece_start, further_stop))
-        return spans
-
-        
     # This is the fall-back ajami
     def split_by_fixed_size(
         self,
@@ -91,23 +72,7 @@ class MarkdownChunker(Chunker):
         Returns:
             A list of spans.
         """
-        sps: list[tuple[int, int]] = []
-
-        start, end = span[0], span[1]
-        if start == end:
-            return sps
-
-        while True:
-            next_stop = start + max_chunk_size
-            if next_stop <= end:
-                sps.append((start, next_stop))
-                start = next_stop
-            else:
-                next_stop = end
-                sps.append((start, next_stop))
-                break
-        return sps
-
+        return super().split_by_fixed_size(span, max_chunk_size)
 
     def recursive_splits(
         self,
@@ -126,22 +91,8 @@ class MarkdownChunker(Chunker):
             max_chunk_size: the max chunk size.
             seps: the list of separators.
         """
-        out: list[tuple[int,int]] = []
-
-        if not seps:
-            return self.split_by_fixed_size(span, max_chunk_size)
-        spans = self.splitter(span, text, max_chunk_size, seps)
-        for sp in spans:
-            if (sp[1] - sp[1] <= max_chunk_size):
-                out.append(sp)
-            else:
-                out.extend(
-                    self.recursive_splits(
-                        sp, text, max_chunk_size, seps[1:]
-                    )
-                )
-
-        return out
+        return super().recursive_splits(span, text, max_chunk_size,
+            seps)
 
     def document_structure_based_splitter(self) -> list[tuple[int, int]]:
         """
