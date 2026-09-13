@@ -1,25 +1,21 @@
-# """We get the corpus, the collection data that we need to process."""
-# # now i have to think i can get the corpus data, we need to know that the files that i need python and markdown file only
-# # so if we look at the corpus we have python file are located at data/raw/vllm*/vllm
-# # and the markdown files are in data/raw/vllm*/docs
-# # greate so we have two locations, we need to know also that we have to record the file paths for the indexer
-# # we need to know what we will give to this corpus getter and what it will produce
-# # we give the src files, which is knowen and located in the data/raw
-# # and it produces the chunks mapped with the source file where it getted -> dict[src_file: chunks]
-# # so here is the strategy of getting the corpus data;
-# # 1. locat the sources
-# # 2. start with python files, we loop over the files under vllm directory
-# # 3. for each file we chunks it and append it to the container that we gonna return
-# # 4. and we do the same thing for the markdown files
+"""
+The indexer where we actually get the corpus and build three general
+resources:
+    chunk_meta: the chunks metadata:
+        file_path, start, end and tokens
+    chunk_stats: the length of each chunk (tokens)
+    postings: the inverted index, which is mapping term with its
+    accurancy in the documents (chunks).
+    N: the number of documents (chunks)
+    avgdl: the average size of the documents (chunks).
+"""
 
-# # so we need to know the methods that we gonna needs for this mission:
-# # -> 
 
-import logging
 import sys
 import os
 import json
 from typing import Any
+from collections import defaultdict
 
 
 from src.index.chunker.docs_chunker import MarkdownChunker
@@ -30,7 +26,13 @@ from src.index.tokenizer.tokenizer import tokenizer
 class Indexer:
     def __init__(self, corpus_path: str) -> None:
         self.corpus_path = corpus_path
-        self.res: dict[str, dict[str, Any]] = {}
+        self.chunk_meta: dict[str, dict[str, Any]] = {}
+        self.postings: dict[str, dict[str, int]] = defaultdict(
+            lambda: defaultdict(int)
+        )
+        self.chunk_stats: dict[str, int] = defaultdict(int)
+        self.N: int = 0
+        self.avgdl: float = 0
         self.markdown_files, self.python_files = (
             self.load_files
         )
@@ -113,14 +115,20 @@ class Indexer:
         chunker = PythonChunker(file_path)
         return (chunker.chunks(mcs, seps), chunker.raw_data)
 
-    def generate(
+    def chunk_meta_generate(
         self,
-        output_path: str,
         seps: list[str],
         mcs: int=2000
     ) -> None:
+        """
+        Generates the res dict.
+
+        Args:
+            seps: the list of separators.
+            mcs: max_chunk_size parameter for the chunker.
+        """
         # we will start with markdown files, then python files
-        self.res['chunks'] = {}
+        self.chunk_meta['chunks'] = {}
         for file in self.markdown_files:
             chunks, text = self.markdown_chunks(
                 file,
@@ -128,12 +136,12 @@ class Indexer:
                 seps
             )
             for c in chunks:
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
                 tokens = tokenizer(c, text)
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
 
         for file in self.python_files:
             chunks, text = self.python_chunks(
@@ -142,29 +150,63 @@ class Indexer:
                 seps
             )
             for c in chunks:
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
                 tokens = tokenizer(c, text)
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
-                self.res['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
+                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
 
+    def postings_and_chunk_stats(self) -> None:
+        """Building the inverted index."""
+        for chunk_id, data in self.chunk_meta['chunks'].items():
+            self.chunk_stats[chunk_id] = len(data['tokens'])
+            for token in data['tokens']:
+                self.postings[token][chunk_id] += 1
+
+        self.N = len(self.chunk_meta.keys())
+        values = [v for v in self.chunk_stats.values()]
+        self.avgdl = sum(values) / self.N
+
+    def res_file(
+        self,
+        chunk_meta_path: str,
+        chunk_stats_path: str,
+        postings_path: str,
+    ) -> None:
+        """Json dump the res into the output file."""
         # write the res into a file
         if not os.path.exists('data/process'):
             os.mkdir('data/process')
 
-        with open(output_path, 'w') as f:
-            json.dump(self.res, f, indent=4)
+        with open(chunk_meta_path, 'w') as f:
+            json.dump(self.chunk_meta, f, indent=4)
 
-        print(f"the file created at: {os.path.abspath(output_path)}")
+        with open(chunk_stats_path, 'w') as f:
+            json.dump(self.chunk_stats, f, indent=4)
+
+        with open(postings_path, 'w') as f:
+            json.dump(self.postings, f, indent=4)
+
+        print(f"the chunk_meta file created at: {os.path.abspath(chunk_meta_path)}")
+        print(f"the chunk_stats created at: {os.path.abspath(chunk_stats_path)}")
+        print(f"the postings created at: {os.path.abspath(postings_path)}")
 
 
 if __name__ == "__main__":
     corpus_path = sys.argv[1]
-    output_path = sys.argv[2]
-    mcs = int(sys.argv[3])
+    chunk_meta_path = sys.argv[2]
+    chunk_stats_path = sys.argv[3]
+    postings_path = sys.argv[4]
+    mcs = int(sys.argv[-1])
 
     seps = ['\n\n', '\n', ' ']
 
     index = Indexer(corpus_path)
-    index.generate(output_path, seps, mcs)
+    index.chunk_meta_generate(seps, mcs)
+    index.postings_and_chunk_stats()
+    index.res_file(
+        chunk_meta_path,
+        chunk_stats_path,
+        postings_path
+    )
