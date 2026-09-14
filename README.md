@@ -27,3 +27,11 @@ Recursive Character Text Splitting
 <a href="https://youtu.be/iHHqnyThrqE">
 Inverted Index explained from Youtube.
 </a>
+
+<a href="https://andrewtrotman.github.io/papers/2014-2.pdf">
+Paper `Improvements to BM25 and Language Models Examined` - Understanding deeper.
+</a>
+
+https://www.kaggle.com/code/gabrielvinicius/advanced-rag-query-optimization
+
+https://www.kaggle.com/code/paulojunqueira/rag-hybrid-search-in-boardgame-rulebooks-pdf
