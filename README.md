@@ -39,3 +39,11 @@ Paper `Improvements to BM25 and Language Models Examined` - Understanding deeper
 https://www.kaggle.com/code/gabrielvinicius/advanced-rag-query-optimization
 
 https://www.kaggle.com/code/paulojunqueira/rag-hybrid-search-in-boardgame-rulebooks-pdf
+
+<a href="https://github.com/tqdm/tqdm">
+tqdm library source code.
+</a>
+
+<a href="https://github.com/google/python-fire">
+Python Fire library source code.
+</a>

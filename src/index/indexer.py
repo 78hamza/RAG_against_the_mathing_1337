@@ -118,7 +118,7 @@ class Indexer:
     def chunk_meta_generate(
         self,
         seps: list[str],
-        mcs: int=2000
+        mcs: int = 2000
     ) -> None:
         """
         Generates the res dict.
