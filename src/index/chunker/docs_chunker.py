@@ -4,14 +4,13 @@ from src.index.chunker.chunker_base import Chunker
 class MarkdownChunker(Chunker):
     def __init__(self, file_path: str) -> None:
         super().__init__(file_path)
- 
+
     def is_boundary(self, line: str) -> bool:
         """Helper method to check if the header"""
         if '#' not in line:
             return False
         dashes_len = len(line) - len(line.lstrip('#'))
         return not dashes_len > 3
- 
 
     def check_fense(self, line: str) -> bool:
         """Helper to check if we are in fense."""

@@ -16,6 +16,7 @@ import os
 import json
 from typing import Any
 from collections import defaultdict
+import tqdm
 
 
 from src.index.chunker.docs_chunker import MarkdownChunker
@@ -129,7 +130,8 @@ class Indexer:
         """
         # we will start with markdown files, then python files
         self.chunk_meta['chunks'] = {}
-        for file in self.markdown_files:
+        for file in tqdm(self.markdown_files,
+                         desc="Chunk Metadata (Markdown files)"):
             chunks, text = self.markdown_chunks(
                 file,
                 mcs,
@@ -143,7 +145,8 @@ class Indexer:
                 self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
                 self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
 
-        for file in self.python_files:
+        for file in tqdm(self.python_files,
+                         desc="Chunk Metadata (Python files)"):
             chunks, text = self.python_chunks(
                 file,
                 mcs,
@@ -159,7 +162,9 @@ class Indexer:
 
     def postings_and_chunk_stats(self) -> None:
         """Building the inverted index."""
-        for chunk_id, data in self.chunk_meta['chunks'].items():
+        for chunk_id, data in tqdm(self.chunk_meta['chunks'].items(),
+                                   desc="""Chunks stats and Postings
+                                   list building"""):
             self.chunk_stats[chunk_id] = len(data['tokens'])
             for token in data['tokens']:
                 self.postings[token][chunk_id] += 1
@@ -188,9 +193,16 @@ class Indexer:
         with open(postings_path, 'w') as f:
             json.dump(self.postings, f, indent=4)
 
-        print(f"the chunk_meta file created at: {os.path.abspath(chunk_meta_path)}")
-        print(f"the chunk_stats created at: {os.path.abspath(chunk_stats_path)}")
-        print(f"the postings created at: {os.path.abspath(postings_path)}")
+        print(
+            "the chunk_meta file created at: ",
+            os.path.abspath(chunk_meta_path)
+            )
+        print(
+            f"the chunk_stats created at: {os.path.abspath(chunk_stats_path)}"
+            )
+        print(
+            f"the postings created at: {os.path.abspath(postings_path)}"
+            )
 
 
 if __name__ == "__main__":

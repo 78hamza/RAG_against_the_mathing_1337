@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import tqdm
 
 
 class Chunker(ABC):
@@ -203,7 +204,8 @@ class Chunker(ABC):
         if not document_based_chunks:
             return []
 
-        for span in document_based_chunks:
+        for span in tqdm(document_based_chunks,
+                         desc=f"{__name__} parsing"):
             size = span[1] - span[0]
             if size <= max_chunk_size:
                 final_chunks.append(span)

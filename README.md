@@ -1,3 +1,5 @@
+uv run python -m  src.index.indexer data/raw/vllm-0.10.1 data/example/meta.json data/example/stats.json data/example/postings.json 2000
+
 ## ideas
 - the difference between bm25 and the elasticsearch
     - 
