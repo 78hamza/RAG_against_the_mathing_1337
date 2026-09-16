@@ -14,4 +14,3 @@ class AnsweredQuestion(UnansweredQuestion):
     """represents the answered question"""
     sources: List[MinimalSource]
     answer: str
-

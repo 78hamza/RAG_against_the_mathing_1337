@@ -6,4 +6,3 @@ from pydantic import BaseModel
 class RagDataset(BaseModel):
     """A wrapper for the dataset answered question and unanswered question."""
     rag_questions: List[AnsweredQuestion | UnansweredQuestion]
-

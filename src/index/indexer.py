@@ -164,7 +164,7 @@ class Indexer:
             for token in data['tokens']:
                 self.postings[token][chunk_id] += 1
 
-        self.N = len(self.chunk_meta.keys())
+        self.N = len(self.chunk_meta.get('chunks').keys())
         values = [v for v in self.chunk_stats.values()]
         self.avgdl = sum(values) / self.N
 
@@ -210,3 +210,4 @@ if __name__ == "__main__":
         chunk_stats_path,
         postings_path
     )
+    print(index.N, index.avgdl)
