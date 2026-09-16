@@ -1,3 +1,7 @@
+## ideas
+- the difference between bm25 and the elasticsearch
+    - 
+
 ## Resources
 
 <a href="https://www.evidentlyai.com/llm-guide/rag-evaluation">
