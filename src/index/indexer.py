@@ -16,7 +16,7 @@ import os
 import json
 from typing import Any
 from collections import defaultdict
-import tqdm
+from tqdm import tqdm
 
 
 from src.index.chunker.docs_chunker import MarkdownChunker
@@ -131,7 +131,7 @@ class Indexer:
         # we will start with markdown files, then python files
         self.chunk_meta['chunks'] = {}
         for file in tqdm(self.markdown_files,
-                         desc="Chunk Metadata (Markdown files)"):
+                              desc="Chunk Metadata (Markdown files)"):
             chunks, text = self.markdown_chunks(
                 file,
                 mcs,
@@ -146,7 +146,7 @@ class Indexer:
                 self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
 
         for file in tqdm(self.python_files,
-                         desc="Chunk Metadata (Python files)"):
+                              desc="Chunk Metadata (Python files)"):
             chunks, text = self.python_chunks(
                 file,
                 mcs,
@@ -163,8 +163,7 @@ class Indexer:
     def postings_and_chunk_stats(self) -> None:
         """Building the inverted index."""
         for chunk_id, data in tqdm(self.chunk_meta['chunks'].items(),
-                                   desc="""Chunks stats and Postings
-                                   list building"""):
+                                        desc="Chunks stats and Postings"):
             self.chunk_stats[chunk_id] = len(data['tokens'])
             for token in data['tokens']:
                 self.postings[token][chunk_id] += 1
@@ -175,14 +174,16 @@ class Indexer:
 
     def res_file(
         self,
+        dir_name: str,
         chunk_meta_path: str,
         chunk_stats_path: str,
         postings_path: str,
+        other_meta_data_path: str
     ) -> None:
         """Json dump the res into the output file."""
         # write the res into a file
-        if not os.path.exists('data/process'):
-            os.mkdir('data/process')
+        if not os.path.exists(dir_name):
+            os.mkdir(dir_name)
 
         with open(chunk_meta_path, 'w') as f:
             json.dump(self.chunk_meta, f, indent=4)
@@ -193,15 +194,23 @@ class Indexer:
         with open(postings_path, 'w') as f:
             json.dump(self.postings, f, indent=4)
 
+        with open(other_meta_data_path, 'w') as f:
+            raw = {"N": self.N, "avgdl": self.avgdl}
+            json.dump(raw)
+
+        msg = "Processed Files Created:"
         print(
-            "the chunk_meta file created at: ",
-            os.path.abspath(chunk_meta_path)
+            f"\n\n████████████████████ {msg} █████████████████████\n"
             )
         print(
-            f"the chunk_stats created at: {os.path.abspath(chunk_stats_path)}"
+            "chunk_meta file created at -> ",
+            os.path.abspath(chunk_meta_path), "\n"
             )
         print(
-            f"the postings created at: {os.path.abspath(postings_path)}"
+            f"chunk_stats created at -> {os.path.abspath(chunk_stats_path)}\n"
+            )
+        print(
+            f"postings created at -> {os.path.abspath(postings_path)}\n"
             )
 
 
@@ -222,4 +231,3 @@ if __name__ == "__main__":
         chunk_stats_path,
         postings_path
     )
-    print(index.N, index.avgdl)

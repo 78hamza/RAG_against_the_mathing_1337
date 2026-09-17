@@ -26,3 +26,94 @@ for your own testing.
 
 """
 
+
+import fire
+from src.index.indexer import Indexer
+from src.retriever.scorerer import Retriever
+
+
+from enum import Enum
+import json
+
+
+class FactoryFiles(Enum):
+    CORPUS_PATH: str = "data/raw/vllm-0.10.1"
+    PROCESSED_PATH: str = "data/processed"
+    CHUNK_META_PATH: str = "data/processed/chunk_meta.json"
+    CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
+    POSTINGS_PATH: str = "data/processed/postings_list.json"
+    OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
+    SEPS: list[str] = ['\n\n', '\n', ' ']
+    K1: int = 1.2
+    B: int = 0.75
+
+
+def index(max_chunk_size: int) -> None:
+    """ingest data/raw and build the index under data/processed"""
+    corpus_path = "data/raw"
+    indexer = Indexer(corpus_path)
+
+    indexer.chunk_meta_generate(
+        FactoryFiles.SEPS.value,
+        max_chunk_size
+        )
+
+    indexer.postings_and_chunk_stats()
+
+    indexer.res_file(
+        FactoryFiles.PROCESSED_PATH.value,
+        FactoryFiles.CHUNK_META_PATH.value,
+        FactoryFiles.CHUNK_STATS_PATH.value,
+        FactoryFiles.POSTINGS_PATH,
+
+    )
+
+
+def load_docs(meta_path, stats_path, positngs_path,
+              other_meta_data):
+    with open(meta_path, 'r') as f:
+        chunk_meta = json.load(f)
+
+    with open(stats_path, 'r') as f:
+        chunk_stats = json.load(f)
+
+    with open(positngs_path, 'r') as f:
+        postings = json.load(f)
+
+    return (chunk_meta, chunk_stats, postings,
+            other_meta_data)
+
+
+def search(query: str, k: int):
+    chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
+        FactoryFiles.CHUNK_META_PATH.value,
+        FactoryFiles.CHUNK_STATS_PATH.value,
+        FactoryFiles.POSTINGS_PATH.value,
+        FactoryFiles.OTHER_META_DATA_PATH.value,
+    )
+
+    N, avgdl = N_and_avgdl.get("N"), N_and_avgdl.get("avgdl")
+
+    retriever = Retriever(
+        query,
+        chunk_meta,
+        chunk_stats,
+        postings,
+        N,
+        avgdl,
+        FactoryFiles.K1.value,
+        FactoryFiles.B.value
+    )
+    scores = retriever.bm25_search(k)
+    print(scores)
+
+
+def main():
+    fire.Fire(index)
+    fire.Fire(search)
+
+    print("\n\n############################\n\n")
+
+
+if __name__ == "__main__":
+    main()
