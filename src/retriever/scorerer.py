@@ -68,15 +68,19 @@ class Retriever:
 
         return rsv
 
-    def bm25_search(self, top_k: int) -> Any:
+    def bm25_search(self, top_k: int) -> list[dict[str, int]]:
         # chunk_id -> score
         scores: dict[str, int] = defaultdict(int)
         for term in self.query_terms:
             for chunk_id, tf in self.postings.get(term).items():
-                term_score = self.calculate_bm25_term_score(term, chunk_id, tf)
+                term_score = self.calculate_bm25_term_score(
+                    term, chunk_id, tf
+                )
                 scores[chunk_id] += term_score
-        sorted_scores = dict(sorted(scores.items(), key=lambda item: item[1],
-                                    reverse=True))
+        sorted_scores = dict(sorted(scores.items(),
+            key=lambda item: item[1],
+            reverse=True)
+        )
 
         res = []
         for doc, score in sorted_scores.items():
