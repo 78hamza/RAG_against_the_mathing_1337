@@ -50,7 +50,7 @@ class FactoryFiles(Enum):
 
 def index(max_chunk_size: int) -> None:
     """ingest data/raw and build the index under data/processed"""
-    corpus_path = "data/raw"
+    corpus_path = "data/raw/vllm-0.10.1"
     indexer = Indexer(corpus_path)
 
     indexer.chunk_meta_generate(
