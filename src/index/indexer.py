@@ -196,7 +196,7 @@ class Indexer:
 
         with open(other_meta_data_path, 'w') as f:
             raw = {"N": self.N, "avgdl": self.avgdl}
-            json.dump(raw)
+            json.dump(raw, f)
 
         msg = "Processed Files Created:"
         print(
