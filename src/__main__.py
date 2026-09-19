@@ -29,13 +29,48 @@ for your own testing.
 
 from src.index.indexer import Indexer
 from src.retriever.scorerer import Retriever
-import src.DataModels as dm
+from src.DataModels.minimal_source import  MinimalSource
+from src.DataModels.answered_and_unanswered import (
+    UnansweredQuestion,
+    AnsweredQuestion
+)
+from src.DataModels.minimal_search_result_and_minimal_answer import (
+    MinimalSearchResults
+)
+from src.DataModels.rag_dataset import RagDataset
+from src.DataModels.student_search_result import StudentSearchResults
+from src.DataModels.student_search_result_and_answer import (
+    StudentSearchResultsAndAnswer
+)
 
 
+import fire
+from tqdm import tqdm
 from enum import Enum
 import json
-import fire
 import os
+from typing import Any
+
+
+def load_docs(meta_path, stats_path, positngs_path,
+            other_meta_data_path) -> tuple[Any, Any, Any, Any]:
+    """
+    Loads the documents necessary.
+    """
+    with open(meta_path, 'r') as f:
+        chunk_meta = json.load(f)
+
+    with open(stats_path, 'r') as f:
+        chunk_stats = json.load(f)
+
+    with open(positngs_path, 'r') as f:
+        postings = json.load(f)
+
+    with open(other_meta_data_path, 'r') as f:
+        other_meta_data = json.load(f)
+
+    return (chunk_meta, chunk_stats, postings,
+            other_meta_data)
 
 
 class FactoryFiles(Enum):
@@ -46,8 +81,18 @@ class FactoryFiles(Enum):
     POSTINGS_PATH: str = "data/processed/postings_list.json"
     OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
 
-    DATASET_PATH: str = "data/datasets/UnansweredQuestions"
-    SAVE_DIRECTORY: str = "data/output/search_results/"
+    LOADED_DATA: tuple[Any, Any, Any, Any] = load_docs(
+        CHUNK_META_PATH,
+        CHUNK_STATS_PATH,
+        POSTINGS_PATH,
+        OTHER_META_DATA_PATH
+    ) 
+
+    DATASET_PATH: str = (
+        "data/datasets/UnansweredQuestions"
+        "/dataset_docs_public.json"
+    )
+    SAVE_DIRECTORY: str = "data/output/"
 
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
@@ -79,37 +124,12 @@ class MyCLI:
             FactoryFiles.POSTINGS_PATH.value,
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
-    
-    
-    def load_docs(self, meta_path, stats_path, positngs_path,
-                other_meta_data_path) -> tuple[str, str, str, str]:
-        """
-        Loads the documents necessary.
-        """
-        with open(meta_path, 'r') as f:
-            chunk_meta = json.load(f)
-    
-        with open(stats_path, 'r') as f:
-            chunk_stats = json.load(f)
-    
-        with open(positngs_path, 'r') as f:
-            postings = json.load(f)
-    
-        with open(other_meta_data_path, 'r') as f:
-            other_meta_data = json.load(f)
-    
-        return (chunk_meta, chunk_stats, postings,
-                other_meta_data)
-    
-    
+ 
     def search(self, query: str, k: int) -> list[dict[str, int]]:
-        chunk_meta, chunk_stats, postings, N_and_avgdl = self.load_docs(
-            FactoryFiles.CHUNK_META_PATH.value,
-            FactoryFiles.CHUNK_STATS_PATH.value,
-            FactoryFiles.POSTINGS_PATH.value,
-            FactoryFiles.OTHER_META_DATA_PATH.value,
+        chunk_meta, chunk_stats, postings, N_and_avgdl = (
+            FactoryFiles.LOADED_DATA.value
         )
-    
+ 
         N, avgdl = N_and_avgdl.get("N"), N_and_avgdl.get("avgdl")
     
         retriever = Retriever(
@@ -126,7 +146,7 @@ class MyCLI:
         return scores
 
     def search_dataset(self, dataset_path: str,
-        k: int, save_directory: str) -> None:
+        k: int, save_directory: str) -> str:
         """
         We run a search operation through a dataset.
         """
@@ -135,15 +155,93 @@ class MyCLI:
         else:
             input_path = FactoryFiles.DATASET_PATH.value
 
-        if os.path.exists(save_directory):
-            output_path = save_directory
+        if save_directory:
+            if os.path.isfile(save_directory):
+                raise ValueError(
+                    "save_directory must be directory not file."
+                )
+            if not os.path.exists(save_directory):
+                os.mkdir(save_directory)
+            output_path = os.path.join(save_directory,
+                "student_search_result.json")
         else:
-            output_path = FactoryFiles.SAVE_DIRECTORY.value
+            output_path = os.path.join(
+                FactoryFiles.SAVE_DIRECTORY.value,
+                "UnansweredSearchResultsDocs/search_results.json"
+            )
+            os.mkdir(output_path)
 
-        os.listdir
-        
+        # loading the doc
+        # the format should respect this form:
+            #   "rag_questions": [
+              # {
+              #   "question_id": "189c8b8a-e59c-4fca-92ad-c02df42cbe40",
+              #   "question": "What activation formats does the fused batched MoE layer return in vLLM?"
+              # },
+        with open(input_path, 'r') as f:
+            questions = json.load(f)
 
-    def answer_datase(self, student_search_results_pat: str,
+        minimal_search_results: list[MinimalSearchResults] = []
+        for question in tqdm(questions['rag_questions'],
+            desc="minimal search results building"):
+            qu_id = question.get('question_id')
+            query = question.get('question')
+
+            snippets = self.search(query, k)
+
+            minimal_sources: list[MinimalSource] = []
+            for sn in snippets:
+                x = [(s, v) for s, v in snippets[0].items()]
+                ch_id = x[0][0]
+                file_path = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('file_path')
+                start = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('start')
+                end = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('end')
+                raw = {
+                    "file_path": file_path,
+                    "first_character_index": start,
+                    "last_character_index": end
+                }
+                minimal_sources.append(MinimalSource(**raw))
+
+            raw2 = {
+                "question_id": qu_id,
+                "question": query,
+                "retrieved_sources": minimal_sources
+            }
+            minimal_search_results.append(MinimalSearchResults(**raw2))
+            
+        # writing the save directory
+        res: dict[str, Any] = {"search_results": []}
+
+        for i in minimal_search_results:
+            raw = {}
+            raw['question_id'] = (
+                i.question_id
+            )
+            raw['question'] = (
+                i.question
+            )
+            raw_list = []
+            for j in i.retrieved_sources:
+                y = {
+                    "file_path": j.file_path,
+                    "first_character_index": j.first_character_index,
+                    "last_character_index": j.last_character_index
+                }
+                raw_list.append(y)
+
+            raw['retrieved_sources'] = (
+                raw_list
+            )
+            res['search_results'].append(raw)
+
+        res['k'] = k
+
+        with open(output_path, 'w') as f:
+            json.dump(res, f, indent=2) 
+        return f"File created -> {output_path}"
+
+    def answer_dataset(self, student_search_results_pat: str,
         save_director: str) -> None:
             pass
 

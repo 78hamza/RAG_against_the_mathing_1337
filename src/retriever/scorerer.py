@@ -72,6 +72,8 @@ class Retriever:
         # chunk_id -> score
         scores: dict[str, int] = defaultdict(int)
         for term in self.query_terms:
+            if term not in self.postings:
+                continue
             for chunk_id, tf in self.postings.get(term).items():
                 term_score = self.calculate_bm25_term_score(
                     term, chunk_id, tf

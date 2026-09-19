@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from minimal_search_result_and_minimal_answer import MinimalSearchResults
+from src.DataModels.minimal_search_result_and_minimal_answer import MinimalSearchResults
 from typing import List
 
 
