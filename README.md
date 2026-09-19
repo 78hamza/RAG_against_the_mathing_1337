@@ -1,5 +1,49 @@
 uv run python -m  src.index.indexer data/raw/vllm-0.10.1 data/example/meta.json data/example/stats.json data/example/postings.json 2000
 
+## Running the moulinette (macOS)
+
+The moulinette ships as Linux binaries (`moulinette-ubuntu`, `moulinette-fedora`), which don't run natively on macOS. Docker is used to provide a Linux environment.
+
+### 1. Start a container with the project mounted
+
+### Start a Linux container with the project mounted
+
+\```bash
+docker run --rm -it -v /path/to/rag_against_the_machine:/workspace -w /workspace ubuntu bash
+\```
+
+- `--rm` — deletes the container on exit
+- `-it` — interactive terminal
+- `-v host:container` — mounts the project directory so files are shared both ways
+- `-w /workspace` — starts the shell inside the mounted project
+- `ubuntu` — base Linux image used only as a disposable shell
+- `bash` — launches an interactive shell once the container starts
+
+This mounts the project directory into the container at `/workspace` and drops into a shell there. Files are shared both ways between host and container.
+
+### 2. Run the moulinette inside the container
+
+\```bash
+chmod +x moulinette-ubuntu
+mv moulinette-ubuntu moulinette
+./moulinette evaluate_student_search_results <student_results> <answered_dataset>
+\```
+
+example:
+```bash
+./moulinette evaluate_student_search_results \
+> data/output/search_results/student_search_result.json \
+> data/datasets/AnsweredQuestions/dataset_docs_public.json --k 10
+```
+
+### 3. Exit the container
+
+\```bash
+exit
+\```
+
+No image build or Dockerfile is required — the base `ubuntu` image is used as a disposable Linux shell for running the provided binary.
+
 ## ideas
 - the difference between bm25 and the elasticsearch
     - 

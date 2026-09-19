@@ -191,7 +191,7 @@ class MyCLI:
 
             minimal_sources: list[MinimalSource] = []
             for sn in snippets:
-                x = [(s, v) for s, v in snippets[0].items()]
+                x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
                 file_path = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('file_path')
                 start = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('start')

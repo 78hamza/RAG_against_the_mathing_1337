@@ -61,7 +61,8 @@ class Retriever:
             self.chunk_meta.get('chunks').get(chunk_id).get('tokens')
             )
 
-        rsv: float = math.log(self.N/df) * (
+        idf = math.log(1 + (self.N - df + 0.5) / (df + 0.5))
+        rsv: float = idf * (
             tf * (self.k1 + 1)
             / (tf + self.k1 * (1 - self.b + self.b * (dl/self.avgdl)))
         )
