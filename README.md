@@ -93,3 +93,12 @@ tqdm library source code.
 <a href="https://github.com/google/python-fire">
 Python Fire library source code.
 </a>
+
+### Transformers
+<a href="https://github.com/huggingface/transformers">
+Transformers - github repo.
+</a>
+
+<a href="https://huggingface.co/docs/transformers/en/index">
+Transformers - Documentation.
+</a>
