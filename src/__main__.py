@@ -44,7 +44,7 @@ from src.DataModels.student_search_result_and_answer import (
 )
 
 
-from transformers import AutoModelForCasualLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 import fire
 from tqdm import tqdm
 from enum import Enum
@@ -87,7 +87,7 @@ class FactoryFiles(Enum):
         CHUNK_STATS_PATH,
         POSTINGS_PATH,
         OTHER_META_DATA_PATH
-    ) 
+    )
 
     DATASET_PATH: str = (
         "data/datasets/UnansweredQuestions"
@@ -119,19 +119,19 @@ def load_chunks_text(
         file_path = chunk_meta['chunks'][ch_id].get('file_path')
         start = chunk_meta["chunks"][ch_id].get('start')
         end = chunk_meta["chunks"][ch_id].get('end')
-        text = load_text(file_path, start, end) 
+        text = load_text(file_path, start, end)
         res.append(text)
 
     return res
-        
+
 
 
 class MyCLI:
     def __init__(self, model_name: str) -> None:
         self.model = model_name
-        self.llm = AutoModelForCasualLM.from_pretrained(self.model)
+        self.llm = AutoModelForCausalLM.from_pretrained(self.model)
         self.tokenizer = AutoTokenizer.from_pretrained(self.model)
- 
+
     def index(self, max_chunk_size: int) -> None:
         """
         ingest data/raw and build the index under data/processed
@@ -141,14 +141,14 @@ class MyCLI:
         """
         corpus_path = "data/raw/vllm-0.10.1"
         indexer = Indexer(corpus_path)
-    
+
         indexer.chunk_meta_generate(
             FactoryFiles.SEPS.value,
             max_chunk_size
             )
-    
+
         indexer.postings_and_chunk_stats()
-    
+
         indexer.res_file(
             FactoryFiles.PROCESSED_PATH.value,
             FactoryFiles.CHUNK_META_PATH.value,
@@ -156,14 +156,14 @@ class MyCLI:
             FactoryFiles.POSTINGS_PATH.value,
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
- 
+
     def search(self, query: str, k: int) -> list[dict[str, int]]:
         chunk_meta, chunk_stats, postings, N_and_avgdl = (
             FactoryFiles.LOADED_DATA.value
         )
- 
+
         N, avgdl = N_and_avgdl.get("N"), N_and_avgdl.get("avgdl")
-    
+
         retriever = Retriever(
             query,
             chunk_meta,
@@ -242,7 +242,7 @@ class MyCLI:
                 "retrieved_sources": minimal_sources
             }
             minimal_search_results.append(MinimalSearchResults(**raw2))
-            
+
         # writing the save directory
         res: dict[str, Any] = {"search_results": []}
 
@@ -271,7 +271,7 @@ class MyCLI:
         res['k'] = k
 
         with open(output_path, 'w') as f:
-            json.dump(res, f, indent=2) 
+            json.dump(res, f, indent=2)
         return f"File created -> {output_path}"
 
     def answer(self, query: str, k: int) -> None:
@@ -282,7 +282,7 @@ class MyCLI:
             relevent_chunks,
             chunk_meta
         )
-        
+
         messages = augument(
             query,
             chunks,
