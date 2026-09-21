@@ -53,10 +53,6 @@ import os
 from typing import Any
 
 
-def chunk_meta(meta_path: str)
-    pass
-
-
 def load_docs(
     meta_path: str,
     stats_path: str,
