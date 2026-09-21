@@ -25,10 +25,10 @@ for your own testing.
     `evaluate --student_search_results_path <path> --dataset_path <path>`
 
 """
-
-
 from src.index.indexer import Indexer
 from src.retriever.scorerer import Retriever
+from src.augumenter.augument import augument
+from src.generator.generate import generate
 from src.DataModels.minimal_source import  MinimalSource
 from src.DataModels.answered_and_unanswered import (
     UnansweredQuestion,
@@ -44,6 +44,7 @@ from src.DataModels.student_search_result_and_answer import (
 )
 
 
+from transformers import AutoModelForCasualLM, AutoTokenizer
 import fire
 from tqdm import tqdm
 from enum import Enum
@@ -99,7 +100,38 @@ class FactoryFiles(Enum):
     B: float = 0.75
 
 
+def load_text(file_path: str, start: int, end: int) -> str:
+    with open(file_path, 'r') as f:
+        data = f.read()
+
+    return data[start:end]
+
+
+def load_chunks_text(
+    relevent_chunks: list[dict[str, int]],
+    chunk_meta: dict
+) -> list[str]:
+    res: list[str] = []
+
+    for sn in relevent_chunks:
+        x = [(s, v) for s, v in sn.items()]
+        ch_id = x[0][0]
+        file_path = chunk_meta['chunks'][ch_id].get('file_path')
+        start = chunk_meta["chunks"][ch_id].get('start')
+        end = chunk_meta["chunks"][ch_id].get('end')
+        text = load_text(file_path, start, end) 
+        res.append(text)
+
+    return res
+        
+
+
 class MyCLI:
+    def __init__(self, model_name: str) -> None:
+        self.model = model_name
+        self.llm = AutoModelForCasualLM.from_pretrained(self.model)
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model)
+ 
     def index(self, max_chunk_size: int) -> None:
         """
         ingest data/raw and build the index under data/processed
@@ -190,12 +222,13 @@ class MyCLI:
             snippets = self.search(query, k)
 
             minimal_sources: list[MinimalSource] = []
+            chunk_meta = FactoryFiles.LOADED_DATA.value[0]
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                file_path = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('file_path')
-                start = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('start')
-                end = FactoryFiles.LOADED_DATA.value[0]['chunks'][ch_id].get('end')
+                file_path = chunk_meta['chunks'][ch_id].get('file_path')
+                start = chunk_meta['chunks'][ch_id].get('start')
+                end = chunk_meta['chunks'][ch_id].get('end')
                 raw = {
                     "file_path": file_path,
                     "first_character_index": start,
@@ -240,6 +273,29 @@ class MyCLI:
         with open(output_path, 'w') as f:
             json.dump(res, f, indent=2) 
         return f"File created -> {output_path}"
+
+    def answer(self, query: str, k: int) -> None:
+        relevent_chunks = self.search(query, k)
+
+        chunk_meta = FactoryFiles.LOADED_DATA.value[0]
+        chunks: list[str] = load_chunks_text(
+            relevent_chunks,
+            chunk_meta
+        )
+        
+        messages = augument(
+            query,
+            chunks,
+            self.tokenizer,
+            self.llm.config.max_position.embeddings
+        )
+
+        return generate(
+            self.llm,
+            self.tokenizer,
+            messages
+        )
+
 
     def answer_dataset(self, student_search_results_pat: str,
         save_director: str) -> None:
