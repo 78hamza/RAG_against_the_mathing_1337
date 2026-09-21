@@ -102,3 +102,7 @@ Transformers - github repo.
 <a href="https://huggingface.co/docs/transformers/en/index">
 Transformers - Documentation.
 </a>
+
+<a href="https://huggingface.co/docs/transformers/en/models">
+  Transformers - Models loading.
+</a>
