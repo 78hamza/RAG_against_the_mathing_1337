@@ -25,7 +25,7 @@ for your own testing.
     `evaluate --student_search_results_path <path> --dataset_path <path>`
 
 """
-from src.index.indexer import Indexer
+from src.index.indexer import Indexer, index
 from src.retriever.scorerer import Retriever
 from src.augumenter.augument import augument
 from src.generator.generate import generate
@@ -53,8 +53,16 @@ import os
 from typing import Any
 
 
-def load_docs(meta_path, stats_path, positngs_path,
-            other_meta_data_path) -> tuple[Any, Any, Any, Any]:
+def chunk_meta(meta_path: str)
+    pass
+
+
+def load_docs(
+    meta_path: str,
+    stats_path: str,
+    positngs_path: str,
+    other_meta_data_path: str
+) -> tuple[Any, Any, Any, Any]:
     """
     Loads the documents necessary.
     """
@@ -82,12 +90,12 @@ class FactoryFiles(Enum):
     POSTINGS_PATH: str = "data/processed/postings_list.json"
     OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
 
-    LOADED_DATA: tuple[Any, Any, Any, Any] = load_docs(
-        CHUNK_META_PATH,
-        CHUNK_STATS_PATH,
-        POSTINGS_PATH,
-        OTHER_META_DATA_PATH
-    )
+    # LOADED_DATA: tuple[Any, Any, Any, Any] = load_docs(
+    #     CHUNK_META_PATH,
+    #     CHUNK_STATS_PATH,
+    #     POSTINGS_PATH,
+    #     OTHER_META_DATA_PATH
+    # )
 
     DATASET_PATH: str = (
         "data/datasets/UnansweredQuestions"
@@ -125,7 +133,6 @@ def load_chunks_text(
     return res
 
 
-
 class MyCLI:
     def __init__(self, model_name: str) -> None:
         self.model = model_name
@@ -156,10 +163,14 @@ class MyCLI:
             FactoryFiles.POSTINGS_PATH.value,
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
+        self.chunk_meta = indexer.chunk_meta
 
     def search(self, query: str, k: int) -> list[dict[str, int]]:
-        chunk_meta, chunk_stats, postings, N_and_avgdl = (
-            FactoryFiles.LOADED_DATA.value
+        chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
+            FactoryFiles.CHUNK_META_PATH.value,
+            FactoryFiles.CHUNK_STATS_PATH.value,
+            FactoryFiles.POSTINGS_PATH.value,
+            FactoryFiles.OTHER_META_DATA_PATH.value
         )
 
         N, avgdl = N_and_avgdl.get("N"), N_and_avgdl.get("avgdl")
@@ -222,13 +233,12 @@ class MyCLI:
             snippets = self.search(query, k)
 
             minimal_sources: list[MinimalSource] = []
-            chunk_meta = FactoryFiles.LOADED_DATA.value[0]
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                file_path = chunk_meta['chunks'][ch_id].get('file_path')
-                start = chunk_meta['chunks'][ch_id].get('start')
-                end = chunk_meta['chunks'][ch_id].get('end')
+                file_path = self.chunk_meta['chunks'][ch_id].get('file_path')
+                start = self.chunk_meta['chunks'][ch_id].get('start')
+                end = self.chunk_meta['chunks'][ch_id].get('end')
                 raw = {
                     "file_path": file_path,
                     "first_character_index": start,
