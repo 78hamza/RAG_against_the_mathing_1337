@@ -46,9 +46,9 @@ No image build or Dockerfile is required — the base `ubuntu` image is used as 
 
 ## ideas
 - the difference between bm25 and the elasticsearch
-    - 
+- add to the instruction the files that must be created. 
 
-## Resources
+# Resources
 
 <a href="https://www.evidentlyai.com/llm-guide/rag-evaluation">
 RAG evaluation guide.
