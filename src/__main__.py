@@ -25,7 +25,7 @@ for your own testing.
     `evaluate --student_search_results_path <path> --dataset_path <path>`
 
 """
-from src.index.indexer import Indexer, index
+from src.index.indexer import Indexer
 from src.retriever.scorerer import Retriever
 from src.augumenter.augument import augument
 from src.generator.generate import generate
