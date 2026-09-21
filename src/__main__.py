@@ -106,6 +106,8 @@ class FactoryFiles(Enum):
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
     B: float = 0.75
+    
+    MODEL: str = "Qwen/Qwen3-0.6B"
 
 
 def load_text(file_path: str, start: int, end: int) -> str:
@@ -134,8 +136,8 @@ def load_chunks_text(
 
 
 class MyCLI:
-    def __init__(self, model_name: str) -> None:
-        self.model = model_name
+    def __init__(self) -> None:
+        self.model = FactoryFiles.MODEL
         self.llm = AutoModelForCausalLM.from_pretrained(self.model)
         self.tokenizer = AutoTokenizer.from_pretrained(self.model)
 
