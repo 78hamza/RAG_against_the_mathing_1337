@@ -133,7 +133,7 @@ def load_chunks_text(
 
 class MyCLI:
     def __init__(self) -> None:
-        self.model = FactoryFiles.MODEL
+        self.model = FactoryFiles.MODEL.value
         self.llm = AutoModelForCausalLM.from_pretrained(self.model)
         self.tokenizer = AutoTokenizer.from_pretrained(self.model)
 
