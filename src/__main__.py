@@ -134,9 +134,21 @@ def load_chunks_text(
 class MyCLI:
     def __init__(self) -> None:
         self.model = FactoryFiles.MODEL.value
-        self.llm = AutoModelForCausalLM.from_pretrained(self.model)
-        self.tokenizer = AutoTokenizer.from_pretrained(self.model)
+        self._llm = None
+        self._tokenizer = None
         self.chunk_meta = {}
+
+    @property
+    def load_llm(self) -> AutoModelForCausalLM:
+        if not self._llm:
+            self._llm = AutoModelForCausalLM.from_pretrained(self.model)
+        return self._llm
+
+    @property
+    def load_tokenizer(self) -> AutoTokenizer:
+        if not self._tokenizer:
+            self._tokenizer = AutoTokenizer.from_pretrained(self.model)
+        return self._tokenizer
 
     def index(self, max_chunk_size: int) -> None:
         """
@@ -165,6 +177,12 @@ class MyCLI:
         self.chunk_meta = indexer.chunk_meta
 
     def search(self, query: str, k: int) -> list[dict[str, int]]:
+        if not self.chunk_meta:
+            raise ValueError(
+                "You must index first. Try again with"
+                " `index --max_chunk_size`"
+            )
+
         chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
@@ -192,6 +210,12 @@ class MyCLI:
         """
         We run a search operation through a dataset.
         """
+        if not self.chunk_meta:
+            raise ValueError(
+                "You must index first. Try again with"
+                " `index --max_chunk_size`"
+            )
+
         if os.path.exists(dataset_path):
             input_path = dataset_path
         else:
@@ -284,24 +308,32 @@ class MyCLI:
         return f"File created -> {output_path}"
 
     def answer(self, query: str, k: int) -> None:
+        if not self.chunk_meta:
+            raise ValueError(
+                "You must index first. Try again with"
+                " `index --max_chunk_size`"
+            )
+
         relevent_chunks = self.search(query, k)
 
-        chunk_meta = FactoryFiles.LOADED_DATA.value[0]
         chunks: list[str] = load_chunks_text(
             relevent_chunks,
-            chunk_meta
+            self.chunk_meta
         )
+
+        llm = self.load_llm
+        tokenizer = self.load_tokenizer
 
         messages = augument(
             query,
             chunks,
-            self.tokenizer,
-            self.llm.config.max_position.embeddings
+            tokenizer,
+            llm.config.max_position.embeddings
         )
 
         return generate(
-            self.llm,
-            self.tokenizer,
+            llm,
+            tokenizer,
             messages
         )
 
