@@ -222,10 +222,13 @@ class MyCLI:
         """
         We run a search operation through a dataset.
         """
-        if not self.chunk_meta:
+        try:
+            chunk_meta = self.load_chunk_meta
+            print(chunk_meta)
+        except FileNotFoundError:
             raise ValueError(
-                "You must index first. Try again with"
-                " `index --max_chunk_size`"
+                "You must index first!"
+                " Run command `index max_chunk_size`"
             )
 
         if os.path.exists(dataset_path):
@@ -268,7 +271,6 @@ class MyCLI:
             snippets = self.search(query, k)
 
             minimal_sources: list[MinimalSource] = []
-            chunk_meta = self.load_chunk_meta
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
