@@ -136,6 +136,7 @@ class MyCLI:
         self.model = FactoryFiles.MODEL.value
         self.llm = AutoModelForCausalLM.from_pretrained(self.model)
         self.tokenizer = AutoTokenizer.from_pretrained(self.model)
+        self.chunk_meta = {}
 
     def index(self, max_chunk_size: int) -> None:
         """
