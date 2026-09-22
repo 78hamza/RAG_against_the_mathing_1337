@@ -344,7 +344,7 @@ class MyCLI:
             query,
             chunks,
             tokenizer,
-            llm.config.max_position.embeddings
+            llm.config.max_position_embeddings
         )
 
         return generate(
