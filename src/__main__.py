@@ -78,6 +78,12 @@ def load_docs(
             other_meta_data)
 
 
+def load_chunk_meta(chunk_meta_path: str) -> Any:
+    with open(chunk_meta_path, 'r') as f:
+        chunk_meta = json.load(f)
+    return chunk_meta
+
+
 class FactoryFiles(Enum):
     CORPUS_PATH: str = "data/raw/vllm-0.10.1"
     PROCESSED_PATH: str = "data/processed"
@@ -139,6 +145,13 @@ class MyCLI:
         self.chunk_meta = {}
 
     @property
+    def load_chunk_meta(self) -> Any:
+        if not self.chunk_meta:
+            self.chunk_meta = load_chunk_meta(FactoryFiles.CHUNK_META_PATH.value)
+
+        return self.chunk_meta
+ 
+    @property
     def load_llm(self) -> AutoModelForCausalLM:
         if not self._llm:
             self._llm = AutoModelForCausalLM.from_pretrained(self.model)
@@ -174,7 +187,6 @@ class MyCLI:
             FactoryFiles.POSTINGS_PATH.value,
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
-        self.chunk_meta = indexer.chunk_meta
 
     def search(self, query: str, k: int) -> list[dict[str, int]]:
         if not self.chunk_meta:
@@ -256,12 +268,13 @@ class MyCLI:
             snippets = self.search(query, k)
 
             minimal_sources: list[MinimalSource] = []
+            chunk_meta = self.load_chunk_meta
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                file_path = self.chunk_meta['chunks'][ch_id].get('file_path')
-                start = self.chunk_meta['chunks'][ch_id].get('start')
-                end = self.chunk_meta['chunks'][ch_id].get('end')
+                file_path = chunk_meta['chunks'][ch_id].get('file_path')
+                start = chunk_meta['chunks'][ch_id].get('start')
+                end = chunk_meta['chunks'][ch_id].get('end')
                 raw = {
                     "file_path": file_path,
                     "first_character_index": start,
@@ -308,17 +321,19 @@ class MyCLI:
         return f"File created -> {output_path}"
 
     def answer(self, query: str, k: int) -> None:
-        if not self.chunk_meta:
+        try:
+            chunk_meta = self.load_chunk_meta
+        except FileNotFoundError:
             raise ValueError(
-                "You must index first. Try again with"
-                " `index --max_chunk_size`"
+                "You must index first!"
+                " Run command `index max_chunk_size`"
             )
 
         relevent_chunks = self.search(query, k)
 
         chunks: list[str] = load_chunks_text(
             relevent_chunks,
-            self.chunk_meta
+            chunk_meta
         )
 
         llm = self.load_llm
