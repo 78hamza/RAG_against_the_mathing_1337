@@ -224,7 +224,6 @@ class MyCLI:
         """
         try:
             chunk_meta = self.load_chunk_meta
-            print(chunk_meta)
         except FileNotFoundError:
             raise ValueError(
                 "You must index first!"
@@ -325,7 +324,6 @@ class MyCLI:
     def answer(self, query: str, k: int) -> None:
         try:
             chunk_meta = self.load_chunk_meta
-            print(chunk_meta)
         except FileNotFoundError:
             raise ValueError(
                 "You must index first!"
