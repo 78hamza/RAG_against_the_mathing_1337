@@ -48,4 +48,5 @@ using ONLY the provided Context.
 
     messages.append({"role":"system", "content": instruction})
     messages.append({"role":"user", "content": chunks_str})
+    messages.append({"role":"user", "content": question})
     return messages

@@ -23,7 +23,7 @@ def generate(
     )['input_ids']
 
     input_length = input_ids.shape[1]
-    output_ids = llm.generate(input_ids, max_new_tokens=500)
+    output_ids = llm.generate(input_ids, max_new_tokens=1000)
 
     res = tokenizer.batch_decode(output_ids[:, input_length:],
         skip_special_tokens=True)[0]
