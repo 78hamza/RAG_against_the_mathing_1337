@@ -32,10 +32,10 @@ using ONLY the provided Context.
 
     messages: list[dict[str, str]] = []
 
-    instru_input_ids = tokenizer.encode(instruction)
-    question_input_ids = tokenizer.encode(question)
+    instru_input_ids_sum = sum(tokenizer.encode(instruction))
+    question_input_ids_sum = sum(tokenizer.encode(question))
 
-    available_size = model_context_window_size - (instru_input_ids + question_input_ids)
+    available_size = model_context_window_size - (instru_input_ids_sum + question_input_ids_sum)
 
     chunks_str = ""
     for i, c in enumerate(chunks):
