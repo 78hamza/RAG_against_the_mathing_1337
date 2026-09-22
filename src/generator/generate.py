@@ -21,11 +21,10 @@ def generate(
     add_generation_prompt=True,
     return_tensors="pt"
     )['input_ids']
+
+    print("this messages: ", messages)
+    input_length = input_ids.shape[1]
     output_ids = llm.generate(input_ids, max_new_tokens=500)
 
-    print(f'input_ids: {input_ids}')
-    input_length = input_ids.shape[1]
-
-    print(output_ids)
-
-    return tokenizer.batch_decode(output_ids[:, input_length:])
+    res = tokenizer.batch_decode(output_ids[:, input_length:])
+    return res
