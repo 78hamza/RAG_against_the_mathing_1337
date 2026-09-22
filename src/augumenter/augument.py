@@ -39,9 +39,9 @@ using ONLY the provided Context.
 
     chunks_str = ""
     for i, c in enumerate(chunks):
-        chunks_str_input_ids = tokenizer.encode(chunks_str)
-        c_input_ids = tokenizer.encode(c)
-        if (c_input_ids + chunks_str_input_ids) <= available_size:
+        chunks_str_input_ids_sum = sum(tokenizer.encode(chunks_str))
+        c_input_ids_sum = sum(tokenizer.encode(c))
+        if (c_input_ids_sum + chunks_str_input_ids_sum) <= available_size:
             chunks_str += c
             if i < len(chunks) - 1:
                 chunks_str += '\n'
