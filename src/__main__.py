@@ -29,6 +29,8 @@ from src.index.indexer import Indexer
 from src.retriever.scorerer import Retriever
 from src.augumenter.augument import augument
 from src.generator.generate import generate
+
+
 from src.DataModels.minimal_source import  MinimalSource
 from src.DataModels.answered_and_unanswered import (
     UnansweredQuestion,
@@ -41,6 +43,9 @@ from src.DataModels.rag_dataset import RagDataset
 from src.DataModels.student_search_result import StudentSearchResults
 from src.DataModels.student_search_result_and_answer import (
     StudentSearchResultsAndAnswer
+)
+from src.DataModels.minimal_search_result_and_minimal_answer import (
+    MinimalAnswer
 )
 
 
@@ -284,10 +289,14 @@ class MyCLI:
             }
             minimal_search_results.append(MinimalSearchResults(**raw2))
 
+        student_search_result = StudentSearchResults(
+            search_results=minimal_search_results,
+            k = k
+        )
         # writing the save directory
         res: dict[str, Any] = {"search_results": []}
 
-        for i in minimal_search_results:
+        for i in student_search_result.search_results:
             raw = {}
             raw['question_id'] = (
                 i.question_id
@@ -309,13 +318,13 @@ class MyCLI:
             )
             res['search_results'].append(raw)
 
-        res['k'] = k
+        res['k'] = student_search_result.k
 
         with open(output_path, 'w') as f:
             json.dump(res, f, indent=2)
         return f"File created -> {output_path}"
 
-    def answer(self, query: str, k: int) -> None:
+    def answer(self, query: str, k: int) -> str:
         try:
             chunk_meta = self.load_chunk_meta
         except FileNotFoundError:
@@ -341,16 +350,69 @@ class MyCLI:
             llm.config.max_position_embeddings
         )
 
-        return generate(
+        answer: str = generate(
             llm,
             tokenizer,
             messages
         )
 
+        return answer
 
-    def answer_dataset(self, student_search_results_pat: str,
-        save_director: str) -> None:
-            pass
+
+
+    def answer_dataset(self, student_search_results_path: str,
+        save_directory: str) -> None:
+        try:
+            chunk_meta = self.load_chunk_meta
+        except FileNotFoundError:
+            raise ValueError(
+                "You must index first!"
+                " Run command `index max_chunk_size`"
+            )
+
+        if os.path.exists(student_search_results_path):
+            input_path = student_search_results_path
+        else:
+            input_path = FactoryFiles.DATASET_PATH.value
+
+        if save_directory:
+            if os.path.isfile(save_directory):
+                raise ValueError(
+                    "save_directory must be directory not file."
+                )
+            if not os.path.exists(save_directory):
+                os.makedirs(save_directory)
+            output_path = os.path.join(save_directory,
+                "student_search_result.json")
+        else:
+            output_path = os.path.join(
+                FactoryFiles.SAVE_DIRECTORY.value,
+                "UnansweredSearchResultsDocs/search_results.json"
+            )
+            os.mkdir(output_path)
+
+        # load questions
+        with open(input_path, 'r') as f:
+           student_search_result = StudentSearchResults(
+               **json.load(f)
+           ) 
+
+        search_results = student_search_result.search_results
+        student_search_result_and_answer: list[StudentSearchResultsAndAnswer] = []
+        for msr in search_results:
+            qu_id = msr.question_id
+            query = msr.question
+            retrieved_sources = msr.retrieved_sources
+            student_search_result_and_answer.append(
+                MinimalAnswer(
+                    answer=self.answer(query, student_search_result.k)
+                )
+            )
+            
+            
+
+        
+
 
     def evaluate(self, student_search_results_path: str,
         ataset_path: str) -> None:
