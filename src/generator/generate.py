@@ -31,9 +31,11 @@ def generate(
         skip_special_tokens=True
     )[0]
 
-    res = [
-        re.sub(r'<think>.*?</think>', '',
-        text, flags=re.DOTALL).strip()
-        for text in decoded_output
-    ]
+    print(type(decoded_output))
+    # res = [
+    #     re.sub(r'<think>.*?</think>', '',
+    #     text, flags=re.DOTALL).strip()
+    #     for text in decoded_output
+    # ]
+    res = decoded_output
     return res
