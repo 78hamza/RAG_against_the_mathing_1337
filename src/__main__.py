@@ -202,7 +202,7 @@ class MyCLI:
                     "save_directory must be directory not file."
                 )
             if not os.path.exists(save_directory):
-                os.mkdir(save_directory)
+                os.makedirs(save_directory)
             output_path = os.path.join(save_directory,
                 "student_search_result.json")
         else:
