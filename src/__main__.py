@@ -189,12 +189,6 @@ class MyCLI:
         )
 
     def search(self, query: str, k: int) -> list[dict[str, int]]:
-        if not self.chunk_meta:
-            raise ValueError(
-                "You must index first. Try again with"
-                " `index --max_chunk_size`"
-            )
-
         chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
