@@ -29,13 +29,11 @@ def generate(
     decoded_output = tokenizer.batch_decode(
         output_ids[:, input_length:],
         skip_special_tokens=True
-    )[0]
+    )
 
-    print(type(decoded_output))
-    # res = [
-    #     re.sub(r'<think>.*?</think>', '',
-    #     text, flags=re.DOTALL).strip()
-    #     for text in decoded_output
-    # ]
-    res = decoded_output
+    res = [
+        re.sub(r'<think>.*?</think>', '',
+        text, flags=re.DOTALL).strip()
+        for text in decoded_output
+    ]
     return res
