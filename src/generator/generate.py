@@ -22,7 +22,6 @@ def generate(
     return_tensors="pt"
     )['input_ids']
 
-    print("this messages: ", messages)
     input_length = input_ids.shape[1]
     output_ids = llm.generate(input_ids, max_new_tokens=500)
 

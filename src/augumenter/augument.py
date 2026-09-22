@@ -27,20 +27,20 @@ def augument(
     instruction = """
 You are an expert
 AI assistant tasked with answering user questions accurately
-using ONLY the provided Context. 
+using ONLY the provided Context.
     """
 
     messages: list[dict[str, str]] = []
 
-    instru_input_ids_sum = sum(tokenizer.encode(instruction))
-    question_input_ids_sum = sum(tokenizer.encode(question))
+    instru_input_ids_sum = len(tokenizer.encode(instruction))
+    question_input_ids_sum = len(tokenizer.encode(question))
 
     available_size = model_context_window_size - (instru_input_ids_sum + question_input_ids_sum)
 
     chunks_str = ""
     for i, c in enumerate(chunks):
-        chunks_str_input_ids_sum = sum(tokenizer.encode(chunks_str))
-        c_input_ids_sum = sum(tokenizer.encode(c))
+        chunks_str_input_ids_sum = len(tokenizer.encode(chunks_str))
+        c_input_ids_sum = len(tokenizer.encode(c))
         if (c_input_ids_sum + chunks_str_input_ids_sum) <= available_size:
             chunks_str += c
             if i < len(chunks) - 1:
