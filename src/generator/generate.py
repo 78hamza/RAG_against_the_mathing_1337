@@ -33,7 +33,7 @@ def generate(
 
     res = [
         re.sub(r'<think>.*?</think>', '',
-        text, flags=re.DOTALL).strip()
+               text, flags=re.DOTALL).strip()
         for text in decoded_output
     ]
-    return res
+    return " ".join(res)

@@ -217,7 +217,7 @@ class MyCLI:
         return scores
 
     def search_dataset(self, dataset_path: str,
-        k: int, save_directory: str) -> str:
+                       k: int, save_directory: str) -> str:
         """
         We run a search operation through a dataset.
         """
@@ -262,7 +262,7 @@ class MyCLI:
 
         minimal_search_results: list[MinimalSearchResults] = []
         for question in tqdm(questions['rag_questions'],
-            desc="minimal search results building"):
+            desc="Search results building"):
             qu_id = question.get('question_id')
             query = question.get('question')
 
@@ -399,7 +399,8 @@ class MyCLI:
         search_results = student_search_result.search_results
         k: int = student_search_result.k
         minimal_search_answers: list[MinimalAnswer] = []
-        for msr in search_results:
+        for msr in tqdm(search_results,
+                        desc="Students search results and answer"):
             qu_id = msr.question_id
             query = msr.question
             retrieved_sources = msr.retrieved_sources
