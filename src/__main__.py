@@ -143,6 +143,23 @@ def load_chunks_text(
     return res
 
 
+def student_load_chunks(
+    retrieved_sources: list[MinimalSource]
+) -> list[str]:
+    """Loads the chunks text from the MinimalSource model"""
+    res: list[str] = []
+
+    for ms in retrieved_sources:
+        text = load_text(
+            ms.file_path,
+            ms.first_character_index,
+            ms.last_character_index
+        )
+        res.append(text)
+        
+    return res
+
+
 class MyCLI:
     def __init__(self) -> None:
         self.model = FactoryFiles.MODEL.value
@@ -428,17 +445,26 @@ class MyCLI:
                )
 
         search_results = student_search_result.search_results
-        k: int = student_search_result.k
         minimal_search_answers: list[MinimalAnswer] = []
         for msr in tqdm(search_results,
                         desc="Students search results and answer"):
             qu_id = msr.question_id
             query = msr.question
             retrieved_sources = msr.retrieved_sources
-            chunks: list[str] = load_chunks_text(retrieved_sources, chunk_meta)
-            messages = augument(query, chunks, tokenizer)
-            input_ids = generate(llm, tokenizer, messages)
-            answer = self.answer(query, k)
+            chunks: list[str] = student_load_chunks(retrieved_sources)
+            messages = augument(
+                query,
+                chunks,
+                tokenizer,
+                llm.config.max_position_embeddings
+            )
+
+            answer = self.students_question_answer(
+                llm,
+                tokenizer,
+                messages
+            )
+
             minimal_answer = MinimalAnswer(
                 question_id=qu_id,
                 question=query,
