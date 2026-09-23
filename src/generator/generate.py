@@ -15,7 +15,8 @@ from typing import Any
 def generate(
     llm: AutoModelForCausalLM,
     tokenizer: AutoTokenizer,
-    messages: list[dict[str, str]]
+    messages: list[dict[str, str]],
+    max_new_tokens: int
 ) -> Any:
     input_ids = tokenizer.apply_chat_template(
     messages,
@@ -24,7 +25,7 @@ def generate(
     )['input_ids']
 
     input_length = input_ids.shape[1]
-    output_ids = llm.generate(input_ids, max_new_tokens=1000)
+    output_ids = llm.generate(input_ids, max_new_tokens=max_new_tokens)
 
     decoded_output = tokenizer.batch_decode(
         output_ids[:, input_length:],

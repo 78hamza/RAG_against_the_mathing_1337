@@ -1,6 +1,0 @@
-➜  1337_rag git:(augumentation_generation) uv run python -m src answer_dataset data/output/search_results/DocsScope/student_search_result.json data/output/search_and_answer_results/DocsScope/student_search_results_and_answer.json
-Loading weights: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 311/311 [00:00<00:00, 3928.22it/s]
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Students search results and answer:  11%|█████████████████▌                                                                                                                                              | 11/100 [35:33<4:01:06, 162.54s/it]^Students search results and answer:  11%|█████████████████▌                                                                                                                                              | 11/100 [39:54<5:22:51, 217.65s/it]
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main

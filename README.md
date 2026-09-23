@@ -1,5 +1,3 @@
-uv run python -m  src.index.indexer data/raw/vllm-0.10.1 data/example/meta.json data/example/stats.json data/example/postings.json 2000
-
 ## Running the moulinette (macOS)
 
 The moulinette ships as Linux binaries (`moulinette-ubuntu`, `moulinette-fedora`), which don't run natively on macOS. Docker is used to provide a Linux environment.
@@ -47,6 +45,7 @@ No image build or Dockerfile is required — the base `ubuntu` image is used as 
 ## ideas
 - the difference between bm25 and the elasticsearch
 - add to the instruction the files that must be created. 
+- add a section describing and explain the file system design used in this project.
 
 # Resources
 

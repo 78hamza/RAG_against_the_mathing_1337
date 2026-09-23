@@ -198,21 +198,6 @@ class Indexer:
             raw = {"N": self.N, "avgdl": self.avgdl}
             json.dump(raw, f)
 
-        msg = "Processed Files Created:"
-        print(
-            f"\n\n████████████████████ {msg} █████████████████████\n"
-            )
-        print(
-            "chunk_meta file created at -> ",
-            os.path.abspath(chunk_meta_path), "\n"
-            )
-        print(
-            f"chunk_stats created at -> {os.path.abspath(chunk_stats_path)}\n"
-            )
-        print(
-            f"postings created at -> {os.path.abspath(postings_path)}\n"
-            )
-
 
 if __name__ == "__main__":
     corpus_path = sys.argv[1]

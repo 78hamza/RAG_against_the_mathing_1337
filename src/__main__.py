@@ -25,6 +25,8 @@ for your own testing.
     `evaluate --student_search_results_path <path> --dataset_path <path>`
 
 """
+from multiprocessing import Value
+
 from src.index.indexer import Indexer
 from src.retriever.scorerer import Retriever
 from src.augumenter.augument import augument
@@ -98,24 +100,21 @@ class FactoryFiles(Enum):
     POSTINGS_PATH: str = "data/processed/postings_list.json"
     OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
 
-    # LOADED_DATA: tuple[Any, Any, Any, Any] = load_docs(
-    #     CHUNK_META_PATH,
-    #     CHUNK_STATS_PATH,
-    #     POSTINGS_PATH,
-    #     OTHER_META_DATA_PATH
-    # )
-
     DATASET_PATH: str = (
         "data/datasets/UnansweredQuestions"
         "/dataset_docs_public.json"
     )
     SAVE_DIRECTORY: str = "data/output/"
 
+    ST_SEARCH_RESULTS_PATH: str = ""
+    SAVE_DIRECTORY_ANSWER: str = ""
+
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
     B: float = 0.75
     
     MODEL: str = "Qwen/Qwen3-0.6B"
+    MAX_NEW_TOKENS: int = 500
 
 
 def load_text(file_path: str, start: int, end: int) -> str:
@@ -171,7 +170,6 @@ class MyCLI:
     def load_chunk_meta(self) -> Any:
         if not self.chunk_meta:
             self.chunk_meta = load_chunk_meta(FactoryFiles.CHUNK_META_PATH.value)
-
         return self.chunk_meta
  
     @property
@@ -186,14 +184,29 @@ class MyCLI:
             self._tokenizer = AutoTokenizer.from_pretrained(self.model)
         return self._tokenizer
 
-    def index(self, max_chunk_size: int) -> None:
+    def index(self, max_chunk_size: int) -> str:
         """
         ingest data/raw and build the index under data/processed
 
         Args:
             max_chunk_size: the max size of a chunk.
         """
-        corpus_path = "data/raw/vllm-0.10.1"
+        # these paths that i need to index (only)
+        paths: list[str] = [
+            FactoryFiles.CORPUS_PATH.value,
+            FactoryFiles.PROCESSED_PATH.value
+        ]
+        for p in paths:
+            if not os.path.exists(p):
+                raise FileExistsError(
+                    f"Path: <{p}> Not exist. "
+                    "Create it first then index!"
+                )
+        
+        corpus_path, processed_path = (
+            FactoryFiles.CORPUS_PATH.value,
+            FactoryFiles.PROCESSED_PATH.value
+        )
         indexer = Indexer(corpus_path)
 
         indexer.chunk_meta_generate(
@@ -204,14 +217,62 @@ class MyCLI:
         indexer.postings_and_chunk_stats()
 
         indexer.res_file(
-            FactoryFiles.PROCESSED_PATH.value,
+            processed_path,
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
             FactoryFiles.POSTINGS_PATH.value,
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
 
+        msg = "Indexing Done!"
+        return (
+            f"\n\n████████████████████ {msg} █████████████████████\n"
+            f"Ingestion complete! Indices saved under {processed_path}"
+        )
+
     def search(self, query: str, k: int) -> list[dict[str, int]]:
+        """
+        Search with one query.
+
+        Args:
+            query: the actual user question.
+            k: top_k snippets retrieved.
+
+        Return:
+            A list of of scores.
+        """
+        # handle the empty query
+        if not query:
+            raise ValueError(
+                "Please enter a valid query."
+                " Fill a question."
+            )
+        
+        if k <= 0 or not isinstance(k, int):
+            raise ValueError(
+                f"k -> {k} is not valid. "
+                "Please enter a positive integer!"
+            )
+        
+        indexed_paths: list[str] = [
+            FactoryFiles.CHUNK_META_PATH.value,
+            FactoryFiles.CHUNK_STATS_PATH.value,
+            FactoryFiles.POSTINGS_PATH.value,
+            FactoryFiles.OTHER_META_DATA_PATH.value
+        ]
+        for p in indexed_paths:
+            if not os.path.isfile(p):
+                raise FileNotFoundError(
+                    f"File {p} Not found create it! "
+                    "and index the corpus."
+                )
+
+            if not os.path.exists(p):
+                raise FileExistsError(
+                    f"Path: <{p}> Not exist. "
+                    "Create it first then index!"
+                )
+            
         chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
@@ -238,13 +299,18 @@ class MyCLI:
                        k: int, save_directory: str) -> str:
         """
         We run a search operation through a dataset.
+
+        Args:
+            dataset_path: the path of the dataset scope.
+            k: top_k snippets retrieved.
+            save_directory: the path to the save directory.
         """
         try:
             chunk_meta = self.load_chunk_meta
-        except FileNotFoundError:
-            raise ValueError(
+        except (FileNotFoundError, FileExistsError):
+            raise NotImplementedError(
                 "You must index first!"
-                " Run command `index max_chunk_size`"
+                " Run command `index --max_chunk_size <value>`"
             )
 
         if os.path.exists(dataset_path):
@@ -252,22 +318,20 @@ class MyCLI:
         else:
             input_path = FactoryFiles.DATASET_PATH.value
 
-        if save_directory:
-            if os.path.isfile(save_directory):
-                raise ValueError(
-                    "save_directory must be directory not file."
-                )
-            if not os.path.exists(save_directory):
-                os.makedirs(save_directory)
-            output_path = os.path.join(save_directory,
-                "student_search_result.json")
-        else:
-            output_path = os.path.join(
-                FactoryFiles.SAVE_DIRECTORY.value,
-                "UnansweredSearchResultsDocs/search_results.json"
+        if not os.path.exists(save_directory):
+            raise NotADirectoryError(
+                "Please create the save directory."
             )
-            os.mkdir(output_path)
 
+        if os.path.isfile(save_directory):
+            raise NotADirectoryError(
+                "save_directory must be directory not file."
+            )
+
+
+        output_path = os.path.join(save_directory,
+            "student_search_result.json")
+        
         # loading the doc
         # the format should respect this form:
             #   "rag_questions": [
@@ -275,6 +339,7 @@ class MyCLI:
               #   "question_id": "189c8b8a-e59c-4fca-92ad-c02df42cbe40",
               #   "question": "What activation formats does the fused batched MoE layer return in vLLM?"
               # },
+
         with open(input_path, 'r') as f:
             questions = json.load(f)
 
@@ -341,7 +406,7 @@ class MyCLI:
 
         with open(output_path, 'w') as f:
             json.dump(res, f, indent=2)
-        return f"File created -> {output_path}"
+        return f"Saved student_search_results to {output_path}"
 
     def answer(self, query: str, k: int) -> str:
         try:
@@ -372,7 +437,8 @@ class MyCLI:
         answer: str = generate(
             llm,
             tokenizer,
-            messages
+            messages,
+            FactoryFiles.MAX_NEW_TOKENS.value
         )
 
         return answer
@@ -390,7 +456,10 @@ class MyCLI:
         )['input_ids']
 
         input_length = input_ids.shape[1]
-        output_ids = llm.generate(input_ids, max_new_tokens=1000)
+        output_ids = llm.generate(
+            input_ids,
+            max_new_tokens=FactoryFiles.MAX_NEW_TOKENS.value
+        )
 
         decoded_output = tokenizer.batch_decode(
             output_ids[:, input_length:],
@@ -405,39 +474,49 @@ class MyCLI:
         return " ".join(res)
 
     def answer_dataset(self, student_search_results_path: str,
-                       save_directory: str) -> None:
-        try:
-            chunk_meta = self.load_chunk_meta
-        except FileNotFoundError:
-            raise ValueError(
-                "You must index first!"
-                " Run command `index max_chunk_size`"
-            )
-
+                       save_directory: str) -> str:
         llm = self.load_llm
         tokenizer = self.load_tokenizer
+
+        # if os.path.exists(student_search_results_path):
+        #     input_path = student_search_results_path
+        # else:
+        #     input_path = FactoryFiles.DATASET_PATH.value
+
+        # if save_directory:
+        #     if os.path.isfile(save_directory):
+        #         raise ValueError(
+        #             "save_directory must be directory not file."
+        #         )
+        #     if not os.path.exists(save_directory):
+        #         os.makedirs(save_directory)
+        #     output_path = os.path.join(save_directory,
+        #                                "student_search_result.json")
+        # else:
+        #     output_path = os.path.join(
+        #         FactoryFiles.SAVE_DIRECTORY.value,
+        #         "UnansweredSearchResultsDocs/search_results.json"
+        #     )
+        #     os.mkdir(output_path)
 
         if os.path.exists(student_search_results_path):
             input_path = student_search_results_path
         else:
             input_path = FactoryFiles.DATASET_PATH.value
 
-        if save_directory:
-            if os.path.isfile(save_directory):
-                raise ValueError(
-                    "save_directory must be directory not file."
-                )
-            if not os.path.exists(save_directory):
-                os.makedirs(save_directory)
-            output_path = os.path.join(save_directory,
-                                       "student_search_result.json")
-        else:
-            output_path = os.path.join(
-                FactoryFiles.SAVE_DIRECTORY.value,
-                "UnansweredSearchResultsDocs/search_results.json"
+        if not os.path.exists(save_directory):
+            raise NotADirectoryError(
+                "Please create the save directory."
             )
-            os.mkdir(output_path)
 
+        if os.path.isfile(save_directory):
+            raise NotADirectoryError(
+                "save_directory must be directory not file!"
+            )
+
+        output_path = os.path.join(save_directory,
+            "student_search_result.json")
+            
         # load questions
         with open(input_path, 'r') as f:
             student_search_result = StudentSearchResults(
@@ -510,7 +589,10 @@ class MyCLI:
         with open(output_path, 'w') as f:
             json.dump(res, f, indent=2)
 
-        return f"File created -> {output_path}"
+        return (
+            "Saved student_search_results_and_answer "
+            f"to {output_path}"
+        )
 
     def evaluate(self, student_search_results_path: str,
                  dataset_path: str) -> None:
@@ -518,8 +600,17 @@ class MyCLI:
 
 
 def main():
-    fire.Fire(MyCLI)
-
+    try:
+        fire.Fire(MyCLI)
+    except (
+        ValueError,
+        FileNotFoundError,
+        FileExistsError,
+        NotImplementedError,
+        NotADirectoryError,
+        json.JSONDecodeError
+    ) as e:
+        print(f"ERORR -> {e}")
 
 if __name__ == "__main__":
     main()
