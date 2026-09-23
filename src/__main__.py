@@ -397,6 +397,7 @@ class MyCLI:
                )
 
         search_results = student_search_result.search_results
+        k: int = student_search_result.k
         minimal_search_answers: list[MinimalAnswer] = []
         for msr in search_results:
             qu_id = msr.question_id
