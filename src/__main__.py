@@ -291,8 +291,9 @@ class MyCLI:
 
         student_search_result = StudentSearchResults(
             search_results=minimal_search_results,
-            k = k
+            k=k
         )
+
         # writing the save directory
         res: dict[str, Any] = {"search_results": []}
 
@@ -358,10 +359,8 @@ class MyCLI:
 
         return answer
 
-
-
     def answer_dataset(self, student_search_results_path: str,
-        save_directory: str) -> None:
+                       save_directory: str) -> None:
         try:
             chunk_meta = self.load_chunk_meta
         except FileNotFoundError:
@@ -383,7 +382,7 @@ class MyCLI:
             if not os.path.exists(save_directory):
                 os.makedirs(save_directory)
             output_path = os.path.join(save_directory,
-                "student_search_result.json")
+                                       "student_search_result.json")
         else:
             output_path = os.path.join(
                 FactoryFiles.SAVE_DIRECTORY.value,
@@ -393,29 +392,66 @@ class MyCLI:
 
         # load questions
         with open(input_path, 'r') as f:
-           student_search_result = StudentSearchResults(
+            student_search_result = StudentSearchResults(
                **json.load(f)
-           ) 
+               )
 
         search_results = student_search_result.search_results
-        student_search_result_and_answer: list[StudentSearchResultsAndAnswer] = []
+        minimal_search_answers: list[MinimalAnswer] = []
         for msr in search_results:
             qu_id = msr.question_id
             query = msr.question
             retrieved_sources = msr.retrieved_sources
-            student_search_result_and_answer.append(
-                MinimalAnswer(
-                    answer=self.answer(query, student_search_result.k)
-                )
+            answer = self.answer(query, k)
+            minimal_answer = MinimalAnswer(
+                question_id=qu_id,
+                question=query,
+                retrieved_sources=retrieved_sources,
+                answer=answer
             )
-            
-            
+            minimal_search_answers.append(minimal_answer)
 
-        
+        st_search_results_and_answer = StudentSearchResultsAndAnswer(
+            search_results=minimal_search_answers,
+            k=student_search_result.k
+        )
 
+        # write the result
+        res: dict[str, Any] = {"search_results": []}
+
+        for i in st_search_results_and_answer.search_results:
+            raw = {}
+            raw['question_id'] = (
+                i.question_id
+            )
+            raw['question'] = (
+                i.question
+            )
+
+            raw_list = []
+            for j in i.retrieved_sources:
+                y = {
+                    "file_path": j.file_path,
+                    "first_character_index": j.first_character_index,
+                    "last_character_index": j.last_character_index
+                }
+                raw_list.append(y)
+
+            raw['retrieved_sources'] = (
+                raw_list
+            )
+            raw['answer'] = i.answer
+            res['search_results'].append(raw)
+
+        res['k'] = st_search_results_and_answer.k
+
+        with open(output_path, 'w') as f:
+            json.dump(res, f, indent=2)
+
+        return f"File created -> {output_path}"
 
     def evaluate(self, student_search_results_path: str,
-        ataset_path: str) -> None:
+                 dataset_path: str) -> None:
             pass
 
 
