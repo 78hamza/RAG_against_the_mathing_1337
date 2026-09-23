@@ -51,6 +51,7 @@ from src.DataModels.minimal_search_result_and_minimal_answer import (
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import fire
+import re
 from tqdm import tqdm
 from enum import Enum
 import json
@@ -262,7 +263,7 @@ class MyCLI:
 
         minimal_search_results: list[MinimalSearchResults] = []
         for question in tqdm(questions['rag_questions'],
-            desc="Search results building"):
+                             desc="Search results building"):
             qu_id = question.get('question_id')
             query = question.get('question')
 
@@ -359,6 +360,33 @@ class MyCLI:
 
         return answer
 
+    def students_question_answer(
+            self,
+            llm: AutoModelForCausalLM,
+            tokenizer: AutoTokenizer,
+            messages: list[dict[str, str]]
+    ) -> str:
+        input_ids = tokenizer.apply_chat_template(
+            messages,
+            add_generation_prompt=True,
+            return_tensors="pt"
+        )['input_ids']
+
+        input_length = input_ids.shape[1]
+        output_ids = llm.generate(input_ids, max_new_tokens=1000)
+
+        decoded_output = tokenizer.batch_decode(
+            output_ids[:, input_length:],
+            skip_special_tokens=True
+        )
+
+        res = [
+            re.sub(r'<think>.*?</think>', '',
+                   text, flags=re.DOTALL).strip()
+            for text in decoded_output
+        ]
+        return " ".join(res)
+
     def answer_dataset(self, student_search_results_path: str,
                        save_directory: str) -> None:
         try:
@@ -368,6 +396,9 @@ class MyCLI:
                 "You must index first!"
                 " Run command `index max_chunk_size`"
             )
+
+        llm = self.load_llm
+        tokenizer = self.load_tokenizer
 
         if os.path.exists(student_search_results_path):
             input_path = student_search_results_path
@@ -404,6 +435,9 @@ class MyCLI:
             qu_id = msr.question_id
             query = msr.question
             retrieved_sources = msr.retrieved_sources
+            chunks: list[str] = load_chunks_text(retrieved_sources, chunk_meta)
+            messages = augument(query, chunks, tokenizer)
+            input_ids = generate(llm, tokenizer, messages)
             answer = self.answer(query, k)
             minimal_answer = MinimalAnswer(
                 question_id=qu_id,
