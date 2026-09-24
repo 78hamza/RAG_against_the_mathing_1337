@@ -197,22 +197,3 @@ class Indexer:
         with open(other_meta_data_path, 'w') as f:
             raw = {"N": self.N, "avgdl": self.avgdl}
             json.dump(raw, f)
-
-
-if __name__ == "__main__":
-    corpus_path = sys.argv[1]
-    chunk_meta_path = sys.argv[2]
-    chunk_stats_path = sys.argv[3]
-    postings_path = sys.argv[4]
-    mcs = int(sys.argv[-1])
-
-    seps = ['\n\n', '\n', ' ']
-
-    index = Indexer(corpus_path)
-    index.chunk_meta_generate(seps, mcs)
-    index.postings_and_chunk_stats()
-    index.res_file(
-        chunk_meta_path,
-        chunk_stats_path,
-        postings_path
-    )

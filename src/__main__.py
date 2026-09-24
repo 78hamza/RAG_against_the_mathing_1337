@@ -28,25 +28,25 @@ for your own testing.
 from multiprocessing import Value
 
 from src.index.indexer import Indexer
-from src.retriever.scorerer import Retriever
-from src.augumenter.augument import augument
-from src.generator.generate import generate
+from src.retriever.bm25_index import Retriever
+from src.augumentation.augument import augument
+from src.generation.generate import generate
 
 
-from src.DataModels.minimal_source import  MinimalSource
-from src.DataModels.answered_and_unanswered import (
+from src.schemas.minimal_source import  MinimalSource
+from src.schemas.answered_and_unanswered import (
     UnansweredQuestion,
     AnsweredQuestion
 )
-from src.DataModels.minimal_search_result_and_minimal_answer import (
+from src.schemas.minimal_search_result_and_minimal_answer import (
     MinimalSearchResults
 )
-from src.DataModels.rag_dataset import RagDataset
-from src.DataModels.student_search_result import StudentSearchResults
-from src.DataModels.student_search_result_and_answer import (
+from src.schemas.rag_dataset import RagDataset
+from src.schemas.student_search_result import StudentSearchResults
+from src.schemas.student_search_result_and_answer import (
     StudentSearchResultsAndAnswer
 )
-from src.DataModels.minimal_search_result_and_minimal_answer import (
+from src.schemas.minimal_search_result_and_minimal_answer import (
     MinimalAnswer
 )
 
