@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from src.DataModels.minimal_source import MinimalSource
+from src.schemas.minimal_source import MinimalSource
 import uuid
 from typing import List
 

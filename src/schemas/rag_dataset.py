@@ -1,4 +1,4 @@
-from src.DataModels.answered_and_unanswered import AnsweredQuestion, UnansweredQuestion
+from src.schemas.answered_and_unanswered import AnsweredQuestion, UnansweredQuestion
 from typing import List
 from pydantic import BaseModel
 
