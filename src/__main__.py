@@ -24,7 +24,14 @@ StudentSearchResultsAndAnswer json file.
 for your own testing.
     `evaluate --student_search_results_path <path> --dataset_path <path>`
 
+The philosophie here for files management:
+    We have files created at developement and other files provided from
+    the user or the CLI.
+    generally for the dataset files and the corpus data are created and 
+    accessed during the run time, for the commands like search_data or answer_dataset,
+    these files are user responsability to manage them.
 """
+from json.decoder import JSONDecodeError
 from multiprocessing import Value
 
 from src.index.indexer import Indexer
@@ -99,15 +106,6 @@ class FactoryFiles(Enum):
     CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
     POSTINGS_PATH: str = "data/processed/postings_list.json"
     OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
-
-    DATASET_PATH: str = (
-        "data/datasets/UnansweredQuestions"
-        "/dataset_docs_public.json"
-    )
-    SAVE_DIRECTORY: str = "data/output/"
-
-    ST_SEARCH_RESULTS_PATH: str = ""
-    SAVE_DIRECTORY_ANSWER: str = ""
 
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
@@ -316,18 +314,19 @@ class MyCLI:
         if os.path.exists(dataset_path):
             input_path = dataset_path
         else:
-            input_path = FactoryFiles.DATASET_PATH.value
+            raise FileNotFoundError(
+                f"File {dataset_path} Not found."
+            )
 
         if not os.path.exists(save_directory):
-            raise NotADirectoryError(
-                "Please create the save directory."
+            raise FileNotFoundError(
+                f"Directory -> {save_directory} Not found."
             )
 
         if os.path.isfile(save_directory):
             raise NotADirectoryError(
-                "save_directory must be directory not file."
+                "Save directory must be directory not file!"
             )
-
 
         output_path = os.path.join(save_directory,
             "student_search_result.json")
@@ -502,16 +501,18 @@ class MyCLI:
         if os.path.exists(student_search_results_path):
             input_path = student_search_results_path
         else:
-            input_path = FactoryFiles.DATASET_PATH.value
+            raise FileNotFoundError(
+                f"File {student_search_results_path} Not found."
+            )
 
         if not os.path.exists(save_directory):
-            raise NotADirectoryError(
-                "Please create the save directory."
+            raise FileNotFoundError(
+                f"Directory -> {save_directory} Not found."
             )
 
         if os.path.isfile(save_directory):
             raise NotADirectoryError(
-                "save_directory must be directory not file!"
+                "Save directory must be directory not file!"
             )
 
         output_path = os.path.join(save_directory,
@@ -599,6 +600,22 @@ class MyCLI:
         student_search_results_path: str,
         dataset_path: str
     ) -> None:
+        """
+        docs
+        """
+        if os.path.exists(student_search_results_path):
+            stsr_file_path = student_search_results_path
+        else:
+            raise FileNotFoundError(
+                f"File {student_search_results_path} Not found."
+            )
+
+        if os.path.exists(dataset_path):
+            dst_file_path = dataset_path
+        else:
+            raise FileNotFoundError(
+                f"File {dataset_path} Not found."
+            )
         pass
 
 

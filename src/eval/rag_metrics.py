@@ -19,6 +19,7 @@ def iou_calculation(
 def rag_metrics_recall(
     rag_dataset: RagDataset,
     st_search_results: StudentSearchResults,
+    top_k: int
 ) -> float:
     """
     RAG metrics with recall@k metric, for retrieval evaluation.
@@ -49,7 +50,7 @@ def rag_metrics_recall(
 
         validated_sources: list[MinimalSource] = []
         for source in ground_truth_sources:
-            matched_file_paths = [s for s in retrieved_sources
+            matched_file_paths = [s for s in retrieved_sources[:top_k]
                 if s.file_path == source.file_path]
             for m_source in matched_file_paths:
                 iou = iou_calculation(
