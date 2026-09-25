@@ -616,8 +616,70 @@ class MyCLI:
             raise FileNotFoundError(
                 f"File {dataset_path} Not found."
             )
-        pass
 
+        # loading the student search results to the StudentSearchResults
+        with open(stsr_file_path, 'r') as f:
+            stsr_data = json.load(f)
+
+        student_search_result: StudentSearchResults = StudentSearchResults()
+        search_results: list[MinimalSearchResults] = []
+        for i in stsr_data['search_results']:
+            qu_id = i.question_id
+            question = i.question
+            retrieved_resources = i.retrieved_sources
+            minimal_sources: list[MinimalSource] = []
+            for j in retrieved_resources:
+                file_path = j.file_path
+                f_character_index = j.first_character_index
+                l_character_index = j.last_character_index
+                m_source = MinimalSource(
+                    file_path=file_path,
+                    first_character_index=f_character_index,
+                    last_character_index=l_character_index
+                )
+                minimal_sources.append(m_source)
+
+            minimal_search_results: MinimalSearchResults = MinimalSearchResults(
+                question_id=qu_id,
+                question=question,
+                retrieved_sources=minimal_sources
+            )
+            search_results.append(minimal_search_results)
+
+        student_search_result.search_results = search_results
+        student_search_result.k = stsr_data['k']
+
+        # loading the dataset
+        with open(dst_file_path, 'r') as f:
+            dataset_data = json.load(f)
+
+        rag_questions: list[AnsweredQuestion] = []
+        for i in dataset_data['rag_questions']:
+            qu_id = i.question_id
+            question = i.question
+            answer = i.answer
+            sources = i.sources
+            minimal_sources: list[MinimalSource] = []
+            for j in sources:
+                file_path = j.file_path
+                f_character_index = j.first_character_index
+                l_character_index = j.last_character_index
+                m_source = MinimalSource(
+                    file_path=file_path,
+                    first_character_index=f_character_index,
+                    last_character_index=l_character_index
+                )
+                minimal_sources.append(m_source)
+            answered_question = AnsweredQuestion(
+                question_id=qu_id,
+                question=question,
+                sources=minimal_sources,
+                answer=answer
+            )
+            rag_questions.append(answered_question)
+            
+        
+                
 
 def main():
     try:
