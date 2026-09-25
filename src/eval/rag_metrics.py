@@ -5,11 +5,21 @@ from src.schemas.rag_dataset import RagDataset
 from src.schemas.student_search_result import StudentSearchResults
 
 
+def iou_calculation(
+    span1: tuple[int, int],
+    span2: tuple[int, int]
+) -> float:
+    intersection = max(0, min(span1[1], span2[1])
+        - max(span1[0], span2[0]))
+    union = ((span1[1] - span1[0]) +
+        (span2[1] - span2[0])) - intersection
+    return intersection / union if union > 0 else 0
+
+
 def rag_metrics_recall(
     rag_dataset: RagDataset,
     st_search_results: StudentSearchResults,
-    top_k: int
-) -> None:
+) -> float:
     """
     RAG metrics with recall@k metric, for retrieval evaluation.
 
@@ -20,25 +30,48 @@ def rag_metrics_recall(
         top_k: an integer of the top-k retrieved resources.
 
     Returns:
-        None
+        Percent value.
     """
     answered_questions: list[AnsweredQuestion] = rag_dataset.rag_questions
     search_results: list[MinimalSearchResults] = st_search_results.search_results
 
+    hit_hashmap: dict[str, str] = {}
     for i in search_results:
         qu_id = i.question_id
-        question = i.question
-        sources = i.retrieved_sources
+        retrieved_sources = i.retrieved_sources
 
-        ground_truth_sources = []
+        # to get the ground truth sources even this method is bad
+        ground_truth_sources: list[MinimalSource] = []
         for source in answered_questions:
             s_qu_id = source.question_id
             if s_qu_id == qu_id:
-                ground_truth_sources.append(source.sources)
+                ground_truth_sources.extend(source.sources)
 
-        for i, source in enumerate(sources):
-            if i == top_k:
-                break
+        validated_sources: list[MinimalSource] = []
+        for source in ground_truth_sources:
+            matched_file_paths = [s for s in retrieved_sources
+                if s.file_path == source.file_path]
+            for m_source in matched_file_paths:
+                iou = iou_calculation(
+                    (m_source.first_character_index, m_source.last_character_index),
+                    (source.first_character_index, source.last_character_index)
+                )
+                if iou <= 0.05:
+                    continue
+                else:
+                    validated_sources.append(m_source)
+        if not validated_sources:
+            hit_hashmap[qu_id] = "hit"
+        else:
+            hit_hashmap[qu_id] = "miss"
+
+
+    # recall calcualtion
+    hit_questions = [v for _, v in hit_hashmap.items()
+        if v == "hit"]
+    recall = len(hit_questions) / len(hit_hashmap)
+    return recall * 100
+
             
             
         

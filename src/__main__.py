@@ -594,9 +594,12 @@ class MyCLI:
             f"to {output_path}"
         )
 
-    def evaluate(self, student_search_results_path: str,
-                 dataset_path: str) -> None:
-            pass
+    def evaluate(
+        self,
+        student_search_results_path: str,
+        dataset_path: str
+    ) -> None:
+        pass
 
 
 def main():
