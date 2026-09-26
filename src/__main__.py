@@ -697,7 +697,7 @@ class MyCLI:
         recalls_hashmap: dict[str, float] = {}
         for i, top_k in enumerate(top_k_values):
             recalls_hashmap[str(top_k)] = recalls[i]
-
+        print(recalls_hashmap)
         for k, v in recalls_hashmap.items():
             print(f"Recall@{k}: {v}%")
 
