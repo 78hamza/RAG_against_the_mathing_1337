@@ -699,7 +699,7 @@ class MyCLI:
             recalls_hashmap[str(top_k)] = recalls[i]
 
         for k, v in recalls_hashmap.items():
-            print(f"Recall@{k}: {v}%")
+            print(f"Recall@{k}: {v:.2f}%")
 
 
 def main():
