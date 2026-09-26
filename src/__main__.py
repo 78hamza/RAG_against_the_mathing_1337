@@ -623,14 +623,14 @@ class MyCLI:
 
         search_results: list[MinimalSearchResults] = []
         for i in stsr_data['search_results']:
-            qu_id = i.question_id
-            question = i.question
-            retrieved_resources = i.retrieved_sources
+            qu_id = i['question_id']
+            question = i['question']
+            retrieved_resources = i['retrieved_sources']
             student_minimal_sources: list[MinimalSource] = []
             for j in retrieved_resources:
-                file_path = j.file_path
-                f_character_index = j.first_character_index
-                l_character_index = j.last_character_index
+                file_path = j['file_path']
+                f_character_index = j['first_character_index']
+                l_character_index = j['last_character_index']
                 m_source = MinimalSource(
                     file_path=file_path,
                     first_character_index=f_character_index,
@@ -656,15 +656,15 @@ class MyCLI:
 
         rag_questions: list[AnsweredQuestion] = []
         for i in dataset_data['rag_questions']:
-            qu_id = i.question_id
-            question = i.question
-            answer = i.answer
-            sources = i.sources
+            qu_id = i['question_id']
+            question = i['question']
+            answer = i['answer']
+            sources = i['sources']
             rag_minimal_sources: list[MinimalSource] = []
             for j in sources:
-                file_path = j.file_path
-                f_character_index = j.first_character_index
-                l_character_index = j.last_character_index
+                file_path = j['file_path']
+                f_character_index = j['first_character_inde']
+                l_character_index = j['last_character_index']
                 m_source = MinimalSource(
                     file_path=file_path,
                     first_character_index=f_character_index,
