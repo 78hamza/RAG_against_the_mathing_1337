@@ -663,7 +663,7 @@ class MyCLI:
             rag_minimal_sources: list[MinimalSource] = []
             for j in sources:
                 file_path = j['file_path']
-                f_character_index = j['first_character_inde']
+                f_character_index = j['first_character_index']
                 l_character_index = j['last_character_index']
                 m_source = MinimalSource(
                     file_path=file_path,
