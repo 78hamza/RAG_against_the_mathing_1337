@@ -684,14 +684,14 @@ class MyCLI:
         )
         top_k_values: list[int] = [1, 3, 5, 10]
         recalls: list[float] = [
-            rag_metrics_recall(student_search_result,
-                rag_dataset, top_k_values[0]),
-            rag_metrics_recall(student_search_result,
-                rag_dataset, top_k_values[1]),
-            rag_metrics_recall(student_search_result,
-                rag_dataset, top_k_values[2]),
-            rag_metrics_recall(student_search_result,
-                rag_dataset, top_k_values[3]),
+            rag_metrics_recall(rag_dataset,
+                student_search_result, top_k_values[0]),
+                rag_metrics_recall(rag_dataset,
+                student_search_result, top_k_values[1]),
+                rag_metrics_recall(rag_dataset,
+                student_search_result, top_k_values[2]),
+                rag_metrics_recall(rag_dataset,
+                student_search_result, top_k_values[3]),
         ]
  
         recalls_hashmap: dict[str, float] = {}
