@@ -32,7 +32,6 @@ The philosophie here for files management:
     these files are user responsability to manage them.
 """
 from json.decoder import JSONDecodeError
-from multiprocessing import Value
 
 from src.index.indexer import Indexer
 from src.retriever.bm25_index import Retriever
@@ -56,6 +55,7 @@ from src.schemas.student_search_result_and_answer import (
 from src.schemas.minimal_search_result_and_minimal_answer import (
     MinimalAnswer
 )
+from src.eval.rag_metrics import rag_metrics_recall
 
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -621,13 +621,12 @@ class MyCLI:
         with open(stsr_file_path, 'r') as f:
             stsr_data = json.load(f)
 
-        student_search_result: StudentSearchResults = StudentSearchResults()
         search_results: list[MinimalSearchResults] = []
         for i in stsr_data['search_results']:
             qu_id = i.question_id
             question = i.question
             retrieved_resources = i.retrieved_sources
-            minimal_sources: list[MinimalSource] = []
+            student_minimal_sources: list[MinimalSource] = []
             for j in retrieved_resources:
                 file_path = j.file_path
                 f_character_index = j.first_character_index
@@ -637,17 +636,19 @@ class MyCLI:
                     first_character_index=f_character_index,
                     last_character_index=l_character_index
                 )
-                minimal_sources.append(m_source)
+                student_minimal_sources.append(m_source)
 
             minimal_search_results: MinimalSearchResults = MinimalSearchResults(
                 question_id=qu_id,
                 question=question,
-                retrieved_sources=minimal_sources
+                retrieved_sources=student_minimal_sources
             )
             search_results.append(minimal_search_results)
 
-        student_search_result.search_results = search_results
-        student_search_result.k = stsr_data['k']
+        student_search_result: StudentSearchResults = StudentSearchResults(
+            search_results=search_results,
+            k=stsr_data['k']
+        )
 
         # loading the dataset
         with open(dst_file_path, 'r') as f:
@@ -659,7 +660,7 @@ class MyCLI:
             question = i.question
             answer = i.answer
             sources = i.sources
-            minimal_sources: list[MinimalSource] = []
+            rag_minimal_sources: list[MinimalSource] = []
             for j in sources:
                 file_path = j.file_path
                 f_character_index = j.first_character_index
@@ -669,17 +670,37 @@ class MyCLI:
                     first_character_index=f_character_index,
                     last_character_index=l_character_index
                 )
-                minimal_sources.append(m_source)
+                rag_minimal_sources.append(m_source)
             answered_question = AnsweredQuestion(
                 question_id=qu_id,
                 question=question,
-                sources=minimal_sources,
+                sources=rag_minimal_sources,
                 answer=answer
             )
             rag_questions.append(answered_question)
             
-        
-                
+        rag_dataset = RagDataset(
+            rag_questions=rag_questions
+        )
+        top_k_values: list[int] = [1, 3, 5, 10]
+        recalls: list[float] = [
+            rag_metrics_recall(student_search_result,
+                rag_dataset, top_k_values[0]),
+            rag_metrics_recall(student_search_result,
+                rag_dataset, top_k_values[1]),
+            rag_metrics_recall(student_search_result,
+                rag_dataset, top_k_values[2]),
+            rag_metrics_recall(student_search_result,
+                rag_dataset, top_k_values[3]),
+        ]
+ 
+        recalls_hashmap: dict[str, float] = {}
+        for i, top_k in enumerate(top_k_values):
+            recalls_hashmap[str(top_k)] = recalls[i]
+
+        for k, v in recalls_hashmap.items():
+            print(f"Recall@{k}: {v}%")
+
 
 def main():
     try:
@@ -690,7 +711,7 @@ def main():
         FileExistsError,
         NotImplementedError,
         NotADirectoryError,
-        json.JSONDecodeError
+        JSONDecodeError
     ) as e:
         print(f"ERORR -> {e}")
 
