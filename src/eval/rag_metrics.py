@@ -62,9 +62,9 @@ def rag_metrics_recall(
                 else:
                     validated_sources.append(m_source)
         if not validated_sources:
-            hit_hashmap[qu_id] = "hit"
-        else:
             hit_hashmap[qu_id] = "miss"
+        else:
+            hit_hashmap[qu_id] = "hit"
 
 
     # recall calcualtion
