@@ -2,6 +2,7 @@ from sentence_transformers import SentenceTransformer
 from typing import Any
 import json
 import os
+from tqdm import tqdm
 
 
 class EmbeddedIndexer:
@@ -67,7 +68,8 @@ class EmbeddedIndexer:
         """
         res: dict[str, list[float]] = {}
 
-        for ch_id, v in self.chunks['chunks'].items():
+        for ch_id, v in tqdm(self.chunks['chunks'].items(),
+            desc="Chunks Embeddings"):
             file_path = v['file_path']
             chunk_text = self.load_text(file_path)
             embedded_list = self.embed(chunk_text)
@@ -77,7 +79,7 @@ class EmbeddedIndexer:
         with open(
             os.path.join(self.output_director,
                 "embedded_index.json"),
-            'r'
+            'w'
         ) as f:
             json.dump(res, f)
 
@@ -85,7 +87,7 @@ class EmbeddedIndexer:
 if __name__ == "__main__":
     model_name = "sentence-transformers/all-MiniLM-L6-v2"
     output_directory = "data/processed"
-    chunk_meta_path = "data/processed/chunk_meta.jsonj"
+    chunk_meta_path = "data/processed/chunk_meta.json"
     indexer = EmbeddedIndexer(
         model_name,
         chunk_meta_path,
