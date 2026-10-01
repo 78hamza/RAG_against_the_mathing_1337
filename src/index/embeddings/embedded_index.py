@@ -81,7 +81,7 @@ class EmbeddedIndexer:
                 "embedded_index.json"),
             'w'
         ) as f:
-            json.dump(res, f)
+            json.dump(res, f, indent=4)
 
 
 if __name__ == "__main__":
