@@ -58,8 +58,7 @@ class EmbeddedIndexer:
         Returns:
             A list of floats as vector
         """
-        embedded_list = self.model.encode(chunk).tolist() 
-        return np.array(embedded_list)
+        return self.model.encode(chunk)
 
     def index(self) -> None:
         """
