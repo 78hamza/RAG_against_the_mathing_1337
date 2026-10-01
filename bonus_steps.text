@@ -1,0 +1,32 @@
+1. Index-time embedding
+
+Load a sentence-transformers model once (all-MiniLM-L6-v2).
+For every chunk already in your chunk_meta, encode its text → vector.
+Store chunk_id → vector (list of floats) in a new JSON file, e.g. embeddings.json.
+
+2. Query-time semantic search
+
+Load embeddings.json into memory (chunk_id → numpy array).
+Embed the query with the same model.
+Compute cosine similarity (your own function) against every stored vector — brute force, fine at this scale.
+Sort, return top-k (chunk_id, score).
+
+3. Fusion — Reciprocal Rank Fusion
+
+Run BM25 search and semantic search separately, each giving a ranked list of chunk_ids.
+For each chunk_id, RRF_score = sum(1 / (rank_in_list + constant)) across both lists (constant usually 60).
+Sort by RRF_score, take top-k. This sidesteps the BM25-vs-cosine scale mismatch entirely.
+
+4. Wire into CLI
+
+Add a --hybrid flag (or similar) to search/search_dataset, defaulting to lexical-only.
+When set, run step 3 instead of BM25 alone.
+
+5. Measure
+
+Run search_dataset --hybrid on both datasets, then your evaluate.
+Compare recall@5 hybrid vs lexical-only — write the numbers down, that's your proof of value.
+
+6. README
+
+One paragraph: what hybrid adds, the RRF choice and why (scale mismatch), the before/after recall numbers.
