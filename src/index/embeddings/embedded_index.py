@@ -1,4 +1,5 @@
 from sentence_transformers import SentenceTransformer
+import numpy as np
 from typing import Any
 import json
 import os
@@ -50,16 +51,15 @@ class EmbeddedIndexer:
 
         return data
 
-    def embed(self, chunk: str) -> list[float]:
+    def embed(self, chunk: str) -> np.ndarray:
         """
         Embeds the chunk into a list of floats representing it as a vector
 
         Returns:
             A list of floats as vector
         """
-        return (
-            self.model.encode(chunk).tolist()
-        )
+        embedded_list = self.model.encode(chunk).tolist() 
+        return np.array(embedded_list)
 
     def index(self) -> None:
         """
