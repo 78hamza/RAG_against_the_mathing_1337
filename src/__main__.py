@@ -227,7 +227,7 @@ class MyCLI:
             chunk_meta: dict[str, dict[str, Any]] = (
                 self.load_chunk_meta
             )
-            print(len(chunk_meta))
+            print(len(chunk_meta['chunks']))
             exit()
             indexer = EmbeddedIndexer(
                 self.model,
