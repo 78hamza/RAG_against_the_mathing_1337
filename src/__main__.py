@@ -33,7 +33,9 @@ The philosophie here for files management:
 """
 from json.decoder import JSONDecodeError
 
+from learning.indexing.chunking.python_doc_understanding import i
 from src.index.indexer import Indexer
+from src.index.embeddings.embedded_index import EmbeddedIndexer
 from src.retriever.bm25_index import Retriever
 from src.augumentation.augument import augument
 from src.generation.generate import generate
@@ -159,13 +161,13 @@ def student_load_chunks(
 
 class MyCLI:
     def __init__(self) -> None:
-        self.model = FactoryFiles.MODEL.value
-        self._llm = None
-        self._tokenizer = None
-        self.chunk_meta = {}
+        self.model: str = FactoryFiles.MODEL.value
+        self._llm: AutoModelForCausalLM = None
+        self._tokenizer: AutoTokenizer = None
+        self.chunk_meta: dict[str, dict[str, Any]] = {}
 
     @property
-    def load_chunk_meta(self) -> Any:
+    def load_chunk_meta(self) -> dict[str, dict[str, Any]]:
         if not self.chunk_meta:
             self.chunk_meta = load_chunk_meta(FactoryFiles.CHUNK_META_PATH.value)
         return self.chunk_meta
@@ -189,11 +191,6 @@ class MyCLI:
         Args:
             max_chunk_size: the max size of a chunk.
         """
-        # checks the flag embedded
-        if embedded:
-            pass
-
-        # these paths that i need to index (only)
         paths: list[str] = [
             FactoryFiles.CORPUS_PATH.value,
             FactoryFiles.PROCESSED_PATH.value
@@ -226,7 +223,21 @@ class MyCLI:
             FactoryFiles.OTHER_META_DATA_PATH.value
         )
 
-        msg = "Indexing Done!"
+        if embedded:
+            chunk_meta: dict[str, dict[str, Any]] = (
+                self.load_chunk_meta
+            )
+            indexer = EmbeddedIndexer(
+                self.model,
+                chunk_meta,
+                FactoryFiles.PROCESSED_PATH.value
+            )
+            indexer.index()
+
+        if embedded:
+            msg: str = "Indexing Done! with embedded indexes (bonus version!)"
+        else:
+            msg = "Indexing Done!"
         return (
             f"\n\n████████████████████ {msg} █████████████████████\n"
             f"Ingestion complete! Indices saved under {processed_path}"

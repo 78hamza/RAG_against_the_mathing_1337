@@ -10,13 +10,12 @@ class EmbeddedIndexer:
     def __init__(
         self,
         embedding_model_name: str,
-        chunk_meta_path: str,
+        chunk_meta: dict[str, dict[str, Any]],
         output_directory: str
     ) -> None:
         self.model_name: str = embedding_model_name
-        self.chunk_meta_path: str = chunk_meta_path
         self.model: SentenceTransformer = self.load_model
-        self.chunks: dict[str, dict[str, dict[str, Any]]] = self.load_chunks
+        self.chunks: dict[str, dict[str, dict[str, Any]]] = chunk_meta
         self.output_director: str = output_directory
 
     @property
@@ -30,19 +29,6 @@ class EmbeddedIndexer:
 
         model: SentenceTransformer = SentenceTransformer(self.model_name)
         return model
-
-    @property
-    def load_chunks(self) -> dict[str, dict[str, dict[str, Any]]]:
-        """
-        Loads the chunks from chunk_meta file.
-
-        Returns:
-            A json ready dictionary.
-        """
-        with open(self.chunk_meta_path, 'r') as f:
-            data = json.load(f)
-
-        return data
 
     def load_text(self, chunk_file_path: str) -> str:
         """Loads the chunk text"""
@@ -68,7 +54,8 @@ class EmbeddedIndexer:
         res: dict[str, list[float]] = {}
 
         for ch_id, v in tqdm(self.chunks['chunks'].items(),
-            desc="Chunks Embeddings"):
+            desc="Chunks Embeddings"
+        ):
             file_path = v['file_path']
             chunk_text = self.load_text(file_path)
             embedded_list = self.embed(chunk_text)
