@@ -78,14 +78,9 @@ class SemanticSearch:
             sorted(scores.items(), key=lambda item: item[1]),
             reverse=True
         )
-        for v in sorted_scores.values():
-            if v > 0:
-                print(True)
-                exit()
-            else:
-                continue
-        exit()
 
+        print(sorted_scores)
+        exit()
         res: list[dict[str, float]] = []
         for doc, score in sorted_scores.items():
             raw: dict[str, float] = {doc: round(score, 3)}
