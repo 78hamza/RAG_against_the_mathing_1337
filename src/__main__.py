@@ -33,7 +33,7 @@ The philosophie here for files management:
 """
 from json.decoder import JSONDecodeError
 
-from learning.indexing.chunking.python_doc_understanding import i
+
 from src.index.indexer import Indexer
 from src.index.embeddings.embedded_index import EmbeddedIndexer
 from src.retriever.bm25_index import Retriever
