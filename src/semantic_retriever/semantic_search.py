@@ -42,14 +42,14 @@ class SemanticSearch:
 
     def cosine_sim_score(
         self,
-        embedded_query_vec: np.ndarray, 
+        embedded_query_vec: np.ndarray,
         vector: np.ndarray
     ) -> float:
         cosine_similarity: float = np.dot(embedded_query_vec, vector) / (
-            vector.size + embedded_query_vec.size
+            np.linalg.norm(embedded_query_vec) * np.linalg.norm(vector)
         )
         return cosine_similarity
- 
+
     def semantic_search(
         self,
         query: str,
@@ -67,7 +67,7 @@ class SemanticSearch:
             (chunk_id) with their scores
         """
         scores: dict[str, float] = {}
- 
+
         embedded_query_vec: np.ndarray = self.model.encode(query)
         for ch_id, vec in self.embedded_index.items():
             np_vec: np.ndarray = np.array(vec)
@@ -75,19 +75,18 @@ class SemanticSearch:
             scores[ch_id] = cosine_similarity
 
         sorted_scores: dict[str, float] = dict(
-            sorted(scores.items(), key=lambda item: item[1]),
-            reverse=True
+            sorted(scores.items(), key=lambda item: item[1],
+                reverse=True
+            )
         )
 
-        print(sorted_scores)
-        exit()
         res: list[dict[str, float]] = []
         for doc, score in sorted_scores.items():
             raw: dict[str, float] = {doc: round(score, 3)}
             res.append(raw)
 
         return res[:top_k]
- 
+
 
 if __name__ == "__main__":
     import sys
