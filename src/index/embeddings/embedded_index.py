@@ -30,12 +30,17 @@ class EmbeddedIndexer:
         model: SentenceTransformer = SentenceTransformer(self.model_name)
         return model
 
-    def load_text(self, chunk_file_path: str) -> str:
+    def load_text(
+        self,
+        chunk_file_path: str,
+        start: int,
+        end: int
+    ) -> str:
         """Loads the chunk text"""
         with open(chunk_file_path, 'r') as f:
             data = f.read()
 
-        return data
+        return data[start:end]
 
     def embed(self, chunk: str) -> np.ndarray:
         """
@@ -56,8 +61,14 @@ class EmbeddedIndexer:
         for ch_id, v in tqdm(self.chunks['chunks'].items(),
             desc="Chunks Embeddings"
         ):
-            file_path = v['file_path']
-            chunk_text = self.load_text(file_path)
+            file_path: str = v['file_path']
+            start: int = v['start']
+            end: int = v['end']
+            chunk_text = self.load_text(
+                file_path,
+                start,
+                end
+            )
             print(chunk_text)
             exit()
             embedded_list = self.embed(chunk_text)
