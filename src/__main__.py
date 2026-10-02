@@ -182,13 +182,17 @@ class MyCLI:
             self._tokenizer = AutoTokenizer.from_pretrained(self.model)
         return self._tokenizer
 
-    def index(self, max_chunk_size: int) -> str:
+    def index(self, max_chunk_size: int, embedded: bool = False) -> str:
         """
         ingest data/raw and build the index under data/processed
 
         Args:
             max_chunk_size: the max size of a chunk.
         """
+        # checks the flag embedded
+        if embedded:
+            pass
+
         # these paths that i need to index (only)
         paths: list[str] = [
             FactoryFiles.CORPUS_PATH.value,
@@ -228,7 +232,13 @@ class MyCLI:
             f"Ingestion complete! Indices saved under {processed_path}"
         )
 
-    def search(self, query: str, k: int) -> list[dict[str, int]]:
+    def search(
+        self,
+        query: str,
+        k: int,
+        semantic: bool = False,
+        hybrid: bool = False
+    ) -> list[dict[str, float]]:
         """
         Search with one query.
 
@@ -476,27 +486,6 @@ class MyCLI:
                        save_directory: str) -> str:
         llm = self.load_llm
         tokenizer = self.load_tokenizer
-
-        # if os.path.exists(student_search_results_path):
-        #     input_path = student_search_results_path
-        # else:
-        #     input_path = FactoryFiles.DATASET_PATH.value
-
-        # if save_directory:
-        #     if os.path.isfile(save_directory):
-        #         raise ValueError(
-        #             "save_directory must be directory not file."
-        #         )
-        #     if not os.path.exists(save_directory):
-        #         os.makedirs(save_directory)
-        #     output_path = os.path.join(save_directory,
-        #                                "student_search_result.json")
-        # else:
-        #     output_path = os.path.join(
-        #         FactoryFiles.SAVE_DIRECTORY.value,
-        #         "UnansweredSearchResultsDocs/search_results.json"
-        #     )
-        #     os.mkdir(output_path)
 
         if os.path.exists(student_search_results_path):
             input_path = student_search_results_path

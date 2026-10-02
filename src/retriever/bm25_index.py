@@ -58,7 +58,7 @@ class Retriever:
         """Calculate the BM25 score for a specific chunk"""
         df = len(self.postings[term])
         dl = len(
-            self.chunk_meta.get('chunks').get(chunk_id).get('tokens')
+            self.chunk_meta['chunks'][chunk_id]['tokens']
             )
 
         idf = math.log(1 + (self.N - df + 0.5) / (df + 0.5))

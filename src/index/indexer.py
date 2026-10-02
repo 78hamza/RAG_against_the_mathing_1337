@@ -11,7 +11,6 @@ resources:
 """
 
 
-import sys
 import os
 import json
 from typing import Any
