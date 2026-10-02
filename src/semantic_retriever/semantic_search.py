@@ -70,7 +70,8 @@ class SemanticSearch:
  
         embedded_query_vec: np.ndarray = self.model.encode(query)
         for ch_id, vec in self.embedded_index.items():
-            cosine_similarity: float = self.cosine_sim_score(embedded_query_vec, vec)
+            np_vec: np.ndarray = np.array(vec)
+            cosine_similarity: float = self.cosine_sim_score(embedded_query_vec, np_vec)
             scores[ch_id] = cosine_similarity
 
         sorted_scores: dict[str, float] = dict(
