@@ -58,6 +58,8 @@ class EmbeddedIndexer:
         ):
             file_path = v['file_path']
             chunk_text = self.load_text(file_path)
+            print(chunk_text)
+            exit()
             embedded_list = self.embed(chunk_text)
             res[ch_id] = embedded_list.tolist()
 
