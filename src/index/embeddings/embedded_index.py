@@ -69,7 +69,6 @@ class EmbeddedIndexer:
                 start,
                 end
             )
-            print(chunk_text)
             embedded_list = self.embed(chunk_text)
             res[ch_id] = embedded_list.tolist()
 
