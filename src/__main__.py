@@ -114,6 +114,7 @@ class FactoryFiles(Enum):
     B: float = 0.75
     
     MODEL: str = "Qwen/Qwen3-0.6B"
+    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     MAX_NEW_TOKENS: int = 500
 
 
@@ -228,7 +229,7 @@ class MyCLI:
                 self.load_chunk_meta
             )
             indexer = EmbeddedIndexer(
-                self.model,
+                FactoryFiles.EMBEDDING_MODEL.value,
                 chunk_meta,
                 FactoryFiles.PROCESSED_PATH.value
             )
