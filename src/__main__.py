@@ -128,7 +128,7 @@ def load_text(file_path: str, start: int, end: int) -> str:
 
 
 def load_chunks_text(
-    relevent_chunks: list[dict[str, int]],
+    relevent_chunks: list[dict[str, float]],
     chunk_meta: dict
 ) -> list[str]:
     res: list[str] = []
@@ -385,14 +385,8 @@ class MyCLI:
                 "Please provide one!"
             )
 
-        if os.path.isfile(save_directory):
-            raise NotADirectoryError(
-                "Save directory must be directory not file!"
-            )
-
         if not os.path.exists(save_directory):
             os.makedirs(save_directory)
-
 
         output_path = os.path.join(save_directory,
             "student_search_result.json")
@@ -550,18 +544,17 @@ class MyCLI:
                 f"File {student_search_results_path} Not found."
             )
 
-        if not os.path.exists(save_directory):
-            raise FileNotFoundError(
-                f"Directory -> {save_directory} Not found."
+        if not save_directory:
+            raise ValueError(
+                "The save_directory field is empty."
+                "Please provide one!"
             )
 
-        if os.path.isfile(save_directory):
-            raise NotADirectoryError(
-                "Save directory must be directory not file!"
-            )
+        if not os.path.exists(save_directory):
+            os.makedirs(save_directory)
 
         output_path = os.path.join(save_directory,
-            "student_search_result.json")
+            "student_search_answer_result.json")
             
         # load questions
         with open(input_path, 'r') as f:
