@@ -44,19 +44,20 @@ def hybrid_retriever(
     sparse_ranked_list: dict[str, int] = ranked_list_mapper(sparse_list)
     dense_ranked_list: dict[str, int] = ranked_list_mapper(dense_list)
 
-    union_list: set[str] = set(sparse_ranked_list.keys() | dense_ranked_list.keys())
+    union_list: set[str] = set(sparse_ranked_list.keys() |
+                               dense_ranked_list.keys())
 
     for ch_id in union_list:
-        sparse_rank: int = sparse_ranked_list[ch_id]
-        dense_rank: int = dense_ranked_list[ch_id]
+        sparse_rank: int = sparse_ranked_list.get(ch_id, "")
+        dense_rank: int = dense_ranked_list.get(ch_id, "")
         rrf_score = rrf(sparse_rank) + rrf(dense_rank)
         rrf_score_res[ch_id] = rrf_score
 
     # sorte the rrf scores result
     sorted_rrf_scores_res: dict[str, float] = dict(
         sorted(rrf_score_res.items(), key=lambda item: item[1],
-            reverse=True
-        )
+               reverse=True
+               )
     )
 
     # wrap the rrf result in a list of dict objects
