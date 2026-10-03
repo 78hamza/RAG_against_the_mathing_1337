@@ -209,8 +209,8 @@ class MyCLI:
         """
         if not os.path.exists(FactoryFiles.CORPUS_PATH.value):
             raise FileExistsError(
-                f"Path: <{p}> Not exist. "
-                "Create it first then index!"
+                f"Path: <{FactoryFiles.CORPUS_PATH.value}> Not exist. "
+                "Create the Knowledge-base first then index!"
             )
 
         if not os.path.exists(FactoryFiles.PROCESSED_PATH.value):
