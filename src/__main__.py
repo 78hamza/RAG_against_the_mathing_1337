@@ -207,16 +207,25 @@ class MyCLI:
         Args:
             max_chunk_size: the max size of a chunk.
         """
-        paths: list[str] = [
-            FactoryFiles.CORPUS_PATH.value,
-            FactoryFiles.PROCESSED_PATH.value
-        ]
-        for p in paths:
-            if not os.path.exists(p):
-                raise FileExistsError(
-                    f"Path: <{p}> Not exist. "
-                    "Create it first then index!"
-                )
+        if not os.path.exists(FactoryFiles.CORPUS_PATH.value):
+            raise FileExistsError(
+                f"Path: <{p}> Not exist. "
+                "Create it first then index!"
+            )
+
+        if not os.path.exists(FactoryFiles.PROCESSED_PATH.value):
+            os.makedirs(FactoryFiles.PROCESSED_PATH.value)
+
+        # paths: list[str] = [
+        #     FactoryFiles.CORPUS_PATH.value,
+        #     FactoryFiles.PROCESSED_PATH.value
+        # ]
+        # for p in paths:
+        #     if not os.path.exists(p):
+        #         raise FileExistsError(
+        #             f"Path: <{p}> Not exist. "
+        #             "Create it first then index!"
+        #         )
         
         corpus_path, processed_path = (
             FactoryFiles.CORPUS_PATH.value,
