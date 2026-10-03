@@ -17,7 +17,7 @@ def ranked_list_mapper(
 
 def rrf(rank: int, k=60) -> float:
     return (
-        1 / k + rank
+        1 / (k + rank)
     )
 
 
@@ -48,9 +48,11 @@ def hybrid_retriever(
                                dense_ranked_list.keys())
 
     for ch_id in union_list:
-        sparse_rank: int = sparse_ranked_list.get(ch_id, 0)
-        dense_rank: int = dense_ranked_list.get(ch_id, -1)
-        rrf_score = rrf(sparse_rank) + rrf(dense_rank)
+        rrf_score: float = 0.0
+        if ch_id in sparse_ranked_list:
+            rrf_score += rrf(sparse_ranked_list[ch_id])
+        if ch_id in dense_ranked_list:
+            rrf_score += rrf(dense_ranked_list[ch_id])
         rrf_score_res[ch_id] = rrf_score
 
     # sorte the rrf scores result
