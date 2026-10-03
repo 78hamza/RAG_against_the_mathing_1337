@@ -384,8 +384,14 @@ class MyCLI:
         else:
             return sparse_scores
 
-    def search_dataset(self, dataset_path: str,
-                       k: int, save_directory: str) -> str:
+    def search_dataset(
+    self,
+    dataset_path: str,
+	k: int,
+	save_directory: str,
+	semantic: bool = False,
+	hybrid: bool = False
+    ) -> str:
         """
         Run search over a whole dataset and write a
         StudentSearchResults JSON file.
@@ -439,7 +445,7 @@ class MyCLI:
             qu_id = question.get('question_id')
             query = question.get('question')
 
-            snippets = self.search(query, k)
+            snippets = self.search(query, k, semantic, hybrid)
 
             minimal_sources: list[MinimalSource] = []
             for sn in snippets:

@@ -1,6 +1,19 @@
 PYTHON := python3
 SRC := src
 
+MAX_CHUNK_SIZE ?= 2000
+EMBEDDED ?= false
+SEMANTIC ?= false
+HYBRID ?= false 
+
+K ?= 10
+QUERY ?= "what is vllm, in the LLM applications"
+
+DATASET_PATH ?= "data/datasets/UnansweredQuestions/dataset_docs_public.json"
+SAVE_DIRECTORY ?= "data/output/search_results/UnansweredQuestions"
+STUDENT_SEARCH_RESULT ?= "data/output/search_results/UnansweredQuestions/student_search_result.json"
+SAVE_DIRECTORY_ANSWER ?= "data/output/search_results_and_answer/UnansweredQuestions"
+
 MYPY_FLAGS := \
 	--warn-return-any \
 	--warn-unused-ignores \
@@ -15,6 +28,42 @@ MYPY_FLAGS := \
 install:
 	uv sync
 
+index:
+    uv run $(PYTHON) -m $(SRC) index \ 
+        --max_chunk_size=$(MAX_CHUNK_SIZE) \
+        $(if $(filter true $(EMBEDDED)), --embedded,)
+
+
+search:
+    uv run $(PYTHON) -m $(SRC) search \
+        --query=$(QUERY) \
+        --k=$(K) \
+        $(if $(filter true $(SEMANTIC)), --semantic,) \
+        $(if $(filter true $(HYBRID)), --hybrid,)
+
+search_dataset:
+    uv run $(PYTHON) -m $(SRC) search_dataset \
+        --dataset_path=$(DATASET_PATH) \
+        --k=$(K) \
+        --save_directory=$(SAVE_DIRECTORY) \
+        $(if $(filter true $(SEMANTIC)), --semantic,) \
+        $(if $(filter true $(HYBRID)), --hybrid,)
+
+answer:
+    uv run $(PYTHON) -m $(SRC) answer \
+        --query=$(QUERY) \
+        --k=$(K)
+        
+
+answer_dataset:
+    uv run $(PYTHON) -m $(SRC) answer_dataset \
+        --student_search_results_path=$(STUDENT_SEARCH_RESULT) \
+        --save_directory=$(SAVE_DIRECTORY_ANSWER)
+
+evaluate:
+    uv run $(PYTHON) -m $(SRC) evaluate \
+        --student_search_results_path=$(STUDENT_SEARCH_RESULT) \
+        --dataset_path=$(DATASET_PATH)
 
 run:
 	uv run $(PYTHON) -m $(SRC)
