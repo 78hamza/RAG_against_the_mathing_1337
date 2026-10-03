@@ -71,6 +71,24 @@ import os
 from typing import Any
 
 
+class FactoryFiles(Enum):
+    CORPUS_PATH: str = "data/raw/vllm-0.10.1"
+    PROCESSED_PATH: str = "data/processed"
+    CHUNK_META_PATH: str = "data/processed/chunk_meta.json"
+    CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
+    POSTINGS_PATH: str = "data/processed/postings_list.json"
+    OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
+    EMBEDDED_INDEX_PATH: str = "data/processed/embedded_index.json"
+
+    SEPS: list[str] = ['\n\n', '\n', ' ']
+    K1: float = 1.2
+    B: float = 0.75
+    
+    MODEL: str = "Qwen/Qwen3-0.6B"
+    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    MAX_NEW_TOKENS: int = 500
+
+
 def load_docs(
     meta_path: str,
     stats_path: str,
@@ -102,22 +120,34 @@ def load_chunk_meta(chunk_meta_path: str) -> Any:
     return chunk_meta
 
 
-class FactoryFiles(Enum):
-    CORPUS_PATH: str = "data/raw/vllm-0.10.1"
-    PROCESSED_PATH: str = "data/processed"
-    CHUNK_META_PATH: str = "data/processed/chunk_meta.json"
-    CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
-    POSTINGS_PATH: str = "data/processed/postings_list.json"
-    OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
-    EMBEDDED_INDEX_PATH: str = "data/processed/embedded_index.json"
+def students_question_answer(
+        llm: AutoModelForCausalLM,
+        tokenizer: AutoTokenizer,
+        messages: list[dict[str, str]]
+) -> str:
+    input_ids = tokenizer.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        return_tensors="pt"
+    )['input_ids']
 
-    SEPS: list[str] = ['\n\n', '\n', ' ']
-    K1: float = 1.2
-    B: float = 0.75
-    
-    MODEL: str = "Qwen/Qwen3-0.6B"
-    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-    MAX_NEW_TOKENS: int = 500
+    input_length = input_ids.shape[1]
+    output_ids = llm.generate(
+        input_ids,
+        max_new_tokens=FactoryFiles.MAX_NEW_TOKENS.value
+    )
+
+    decoded_output = tokenizer.batch_decode(
+        output_ids[:, input_length:],
+        skip_special_tokens=True
+    )
+
+    res = [
+        re.sub(r'<think>.*?</think>', '',
+                text, flags=re.DOTALL).strip()
+        for text in decoded_output
+    ]
+    return " ".join(res)
 
 
 def load_text(file_path: str, start: int, end: int) -> str:
@@ -513,36 +543,6 @@ class MyCLI:
 
         return answer
 
-    def students_question_answer(
-            self,
-            llm: AutoModelForCausalLM,
-            tokenizer: AutoTokenizer,
-            messages: list[dict[str, str]]
-    ) -> str:
-        input_ids = tokenizer.apply_chat_template(
-            messages,
-            add_generation_prompt=True,
-            return_tensors="pt"
-        )['input_ids']
-
-        input_length = input_ids.shape[1]
-        output_ids = llm.generate(
-            input_ids,
-            max_new_tokens=FactoryFiles.MAX_NEW_TOKENS.value
-        )
-
-        decoded_output = tokenizer.batch_decode(
-            output_ids[:, input_length:],
-            skip_special_tokens=True
-        )
-
-        res = [
-            re.sub(r'<think>.*?</think>', '',
-                   text, flags=re.DOTALL).strip()
-            for text in decoded_output
-        ]
-        return " ".join(res)
-
     def answer_dataset(
         self,
         student_search_results_path: str,
@@ -604,7 +604,7 @@ class MyCLI:
                 llm.config.max_position_embeddings
             )
 
-            answer = self.students_question_answer(
+            answer = students_question_answer(
                 llm,
                 tokenizer,
                 messages
