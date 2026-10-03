@@ -299,7 +299,6 @@ class MyCLI:
                 )
             )
 
-
         indexed_paths: list[str] = [
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
@@ -318,7 +317,7 @@ class MyCLI:
                     f"Path: <{p}> Not exist. "
                     "Create it first then index!"
                 )
-            
+
         chunk_meta, chunk_stats, postings, N_and_avgdl = load_docs(
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
@@ -351,7 +350,8 @@ class MyCLI:
             )
             return hybrid_retriever(
                 sparse_scores,
-                dense_scores
+                dense_scores,
+                k
             )
         else:
             return sparse_scores
