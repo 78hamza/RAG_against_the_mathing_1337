@@ -244,7 +244,7 @@ class MyCLI:
             indexer = EmbeddedIndexer(
                 FactoryFiles.EMBEDDING_MODEL.value,
                 chunk_meta,
-                FactoryFiles.PROCESSED_PATH.value
+                processed_path
             )
             indexer.index()
 
