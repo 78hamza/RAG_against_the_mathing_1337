@@ -37,13 +37,14 @@ from json.decoder import JSONDecodeError
 from src.index.indexer import Indexer
 from src.index.embeddings.embedded_index import EmbeddedIndexer
 from src.retriever.bm25_index import Retriever
+from src.semantic_retriever.semantic_search import SemanticSearch
+from src.hybrid_retriever.h_retriever import hybrid_retriever
 from src.augumentation.augument import augument
 from src.generation.generate import generate
 
 
-from src.schemas.minimal_source import  MinimalSource
+from src.schemas.minimal_source import MinimalSource
 from src.schemas.answered_and_unanswered import (
-    UnansweredQuestion,
     AnsweredQuestion
 )
 from src.schemas.minimal_search_result_and_minimal_answer import (
@@ -108,6 +109,7 @@ class FactoryFiles(Enum):
     CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
     POSTINGS_PATH: str = "data/processed/postings_list.json"
     OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
+    EMBEDDED_INDEX_PATH: str = "data/processed/embedded_index.json"
 
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
@@ -156,8 +158,21 @@ def student_load_chunks(
             ms.last_character_index
         )
         res.append(text)
-        
+
     return res
+
+
+def semantic_search(
+        embedding_model_name: str,
+        embedded_index_path: str,
+        query: str,
+        top_k: int
+) -> list[dict[str, float]]:
+    searcher: SemanticSearch = SemanticSearch(
+        embedding_model_name,
+        embedded_index_path
+    )
+    return searcher.semantic_search(query, top_k)
 
 
 class MyCLI:
@@ -267,13 +282,24 @@ class MyCLI:
                 "Please enter a valid query."
                 " Fill a question."
             )
-        
+
         if k <= 0 or not isinstance(k, int):
             raise ValueError(
                 f"k -> {k} is not valid. "
                 "Please enter a positive integer!"
             )
-        
+
+        if semantic:
+            return (
+                semantic_search(
+                    FactoryFiles.EMBEDDING_MODEL.value,
+                    FactoryFiles.EMBEDDED_INDEX_PATH.value,
+                    query,
+                    k
+                )
+            )
+
+
         indexed_paths: list[str] = [
             FactoryFiles.CHUNK_META_PATH.value,
             FactoryFiles.CHUNK_STATS_PATH.value,
@@ -312,8 +338,23 @@ class MyCLI:
             FactoryFiles.K1.value,
             FactoryFiles.B.value
         )
-        scores = retriever.bm25_search(k)
-        return scores
+        sparse_scores = retriever.bm25_search(k)
+
+        if hybrid:
+            dense_scores: list[dict[str, float]] = (
+                semantic_search(
+                    FactoryFiles.EMBEDDING_MODEL.value,
+                    FactoryFiles.EMBEDDED_INDEX_PATH.value,
+                    query,
+                    k
+                )
+            )
+            return hybrid_retriever(
+                sparse_scores,
+                dense_scores
+            )
+        else:
+            return sparse_scores
 
     def search_dataset(self, dataset_path: str,
                        k: int, save_directory: str) -> str:

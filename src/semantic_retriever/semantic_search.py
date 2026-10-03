@@ -71,13 +71,15 @@ class SemanticSearch:
         embedded_query_vec: np.ndarray = self.model.encode(query)
         for ch_id, vec in self.embedded_index.items():
             np_vec: np.ndarray = np.array(vec)
-            cosine_similarity: float = self.cosine_sim_score(embedded_query_vec, np_vec)
+            cosine_similarity: float = self.cosine_sim_score(
+                embedded_query_vec, np_vec
+                )
             scores[ch_id] = cosine_similarity
 
         sorted_scores: dict[str, float] = dict(
             sorted(scores.items(), key=lambda item: item[1],
-                reverse=True
-            )
+                   reverse=True
+                   )
         )
 
         res: list[dict[str, float]] = []
