@@ -48,8 +48,8 @@ def hybrid_retriever(
                                dense_ranked_list.keys())
 
     for ch_id in union_list:
-        sparse_rank: int = sparse_ranked_list.get(ch_id, "")
-        dense_rank: int = dense_ranked_list.get(ch_id, "")
+        sparse_rank: int = sparse_ranked_list.get(ch_id, 0)
+        dense_rank: int = dense_ranked_list.get(ch_id, -1)
         rrf_score = rrf(sparse_rank) + rrf(dense_rank)
         rrf_score_res[ch_id] = rrf_score
 
