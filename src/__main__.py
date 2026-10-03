@@ -265,14 +265,14 @@ class MyCLI:
         hybrid: bool = False
     ) -> list[dict[str, float]]:
         """
-        Search with one query.
+        Return the top-k sources for a single query.
 
         Args:
             query: the actual user question.
             k: top_k snippets retrieved.
 
         Return:
-            A list of of scores.
+            Retrieved snippets.
         """
         # handle the empty query
         if not query:
@@ -357,7 +357,8 @@ class MyCLI:
     def search_dataset(self, dataset_path: str,
                        k: int, save_directory: str) -> str:
         """
-        We run a search operation through a dataset.
+        Run search over a whole dataset and write a
+        StudentSearchResults JSON file.
 
         Args:
             dataset_path: the path of the dataset scope.
@@ -468,6 +469,16 @@ class MyCLI:
         return f"Saved student_search_results to {output_path}"
 
     def answer(self, query: str, k: int) -> str:
+        """
+        Answer a single query using the retrieved context.
+
+        Args:
+            query: The user question.
+            k: top_k for retrieved snippets.
+
+        Returns:
+            A string representing the answer.
+        """
         try:
             chunk_meta = self.load_chunk_meta
         except FileNotFoundError:
@@ -532,8 +543,24 @@ class MyCLI:
         ]
         return " ".join(res)
 
-    def answer_dataset(self, student_search_results_path: str,
-                       save_directory: str) -> str:
+    def answer_dataset(
+        self,
+        student_search_results_path: str,
+        save_directory: str
+    ) -> str:
+        """
+        Generate answers for a dataset, producing a
+        StudentSearchResultsAndAnswer
+        JSON file
+    
+        Args:
+            llm: LLM model for generation.
+            tokenizer: LLM model tokenizer for encoding.
+            message: Chat Template prompt.
+
+        Returns:
+            Successful message.
+        """
         llm = self.load_llm
         tokenizer = self.load_tokenizer
 
@@ -639,7 +666,13 @@ class MyCLI:
         dataset_path: str
     ) -> None:
         """
-        docs
+        Report your own recall@k against a ground-truth dataset,
+        for your own testing.
+
+        Args:
+            student_search_results_path: student search results file
+            path.
+            dataset_path: dataset path.
         """
         if os.path.exists(student_search_results_path):
             stsr_file_path = student_search_results_path
