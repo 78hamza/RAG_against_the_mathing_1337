@@ -1,6 +1,6 @@
 from time import sleep
 from typing import Generator
-from fastapi import FasetAPI
+from fastapi import FastAPI
 
 
 app = FasetAPI()
