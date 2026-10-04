@@ -31,11 +31,11 @@ def search_request(
 		hybrid
 	)
 
-	chunk_meta: dict[str, dict[str, Any]] = MAIN.load_chunk_meta 
+	chunk_meta: dict[str, dict[str, Any]] = MAIN.load_chunk_meta
 
 	minimal_sources: list[MinimalSource] = []
 	for i in retrieved_snippets:
-		ch_id, _ = list(i)[0]
+		ch_id, _ = list(i.items())[0]
 		file_path: str = chunk_meta['chunks'][ch_id]['file_path']
 		start: int = chunk_meta['chunks'][ch_id]['start']
 		end: int = chunk_meta['chunks'][ch_id]['end']
@@ -61,4 +61,3 @@ def answer_request(query: str, k: int) -> AnswerResponse:
 		query=query,
 		answer=answer
 	)
-	
