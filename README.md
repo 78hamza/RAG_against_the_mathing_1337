@@ -103,5 +103,10 @@ Transformers - Documentation.
 </a>
 
 <a href="https://huggingface.co/docs/transformers/en/models">
-  Transformers - Models loading.
+    Transformers - Models loading.
 </a>
+
+<a href="https://fastapi.tiangolo.com/deployment/manually/">
+    FaseAPI documentation.
+</a>
+
