@@ -3,7 +3,7 @@ from typing import Generator
 from fastapi import FastAPI
 
 
-app = FasetAPI()
+app = FastAPI()
 
 @app.get('/')
 def read_root() -> dict[str, str]:
