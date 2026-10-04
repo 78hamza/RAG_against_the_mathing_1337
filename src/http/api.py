@@ -5,8 +5,8 @@ from fastapi import FastAPI
 from src.__main__ import Main
 
 
-from models import SearchResponse
-from models import AnswerResponse
+from src.http.models import SearchResponse
+from src.http.models import AnswerResponse
 from src.schemas.minimal_source import MinimalSource
 
 
