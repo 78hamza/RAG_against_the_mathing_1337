@@ -159,7 +159,7 @@ def load_text(file_path: str, start: int, end: int) -> str:
 
 def load_chunks_text(
     relevent_chunks: list[dict[str, float]],
-    chunk_meta: dict
+    chunk_meta: dict[str, dict[str, Any]]
 ) -> list[str]:
     res: list[str] = []
 
@@ -205,7 +205,7 @@ def semantic_search(
     return searcher.semantic_search(query, top_k)
 
 
-class MyCLI:
+class Main:
     def __init__(self) -> None:
         self.model: str = FactoryFiles.MODEL.value
         self._llm: AutoModelForCausalLM = None
@@ -781,7 +781,7 @@ class MyCLI:
 
 def main():
     try:
-        fire.Fire(MyCLI)
+        fire.Fire(Main)
     except (
         ValueError,
         FileNotFoundError,
