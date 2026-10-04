@@ -27,7 +27,7 @@ for your own testing.
 The philosophie here for files management:
     We have files created at developement and other files provided from
     the user or the CLI.
-    generally for the dataset files and the corpus data are created and 
+    generally for the dataset files and the corpus data are created and
     accessed during the run time, for the commands like search_data or answer_dataset,
     these files are user responsability to manage them.
 """
@@ -83,7 +83,7 @@ class FactoryFiles(Enum):
     SEPS: list[str] = ['\n\n', '\n', ' ']
     K1: float = 1.2
     B: float = 0.75
-    
+
     MODEL: str = "Qwen/Qwen3-0.6B"
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     MAX_NEW_TOKENS: int = 500
@@ -217,7 +217,7 @@ class Main:
         if not self.chunk_meta:
             self.chunk_meta = load_chunk_meta(FactoryFiles.CHUNK_META_PATH.value)
         return self.chunk_meta
- 
+
     @property
     def load_llm(self) -> AutoModelForCausalLM:
         if not self._llm:
@@ -318,6 +318,13 @@ class Main:
             )
 
         if semantic:
+            if not os.path.exists(
+                FactoryFiles.EMBEDDED_INDEX_PATH.value
+            ):
+                raise FileNotFoundError(
+                    "Embedded indexing not processed yet. "
+                    "Please do the embedding indexing first!"
+                )
             return (
                 semantic_search(
                     FactoryFiles.EMBEDDING_MODEL.value,
@@ -368,6 +375,13 @@ class Main:
         sparse_scores = retriever.bm25_search(k)
 
         if hybrid:
+            if not os.path.exists(
+                FactoryFiles.EMBEDDED_INDEX_PATH.value
+            ):
+                raise FileNotFoundError(
+                    "Embedded indexing not processed yet. "
+                    "Please do the embedding indexing first!"
+                )
             dense_scores: list[dict[str, float]] = (
                 semantic_search(
                     FactoryFiles.EMBEDDING_MODEL.value,
@@ -558,7 +572,7 @@ class Main:
         Generate answers for a dataset, producing a
         StudentSearchResultsAndAnswer
         JSON file
-    
+
         Args:
             llm: LLM model for generation.
             tokenizer: LLM model tokenizer for encoding.
@@ -588,7 +602,7 @@ class Main:
 
         output_path = os.path.join(save_directory,
             "student_search_answer_result.json")
-            
+
         # load questions
         with open(input_path, 'r') as f:
             student_search_result = StudentSearchResults(
@@ -755,7 +769,7 @@ class Main:
                 answer=answer
             )
             rag_questions.append(answered_question)
-            
+
         rag_dataset = RagDataset(
             rag_questions=rag_questions
         )
@@ -770,7 +784,7 @@ class Main:
                 rag_metrics_recall(rag_dataset,
                 student_search_result, top_k_values[3]),
         ]
- 
+
         recalls_hashmap: dict[str, float] = {}
         for i, top_k in enumerate(top_k_values):
             recalls_hashmap[str(top_k)] = recalls[i]

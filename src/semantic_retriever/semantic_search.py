@@ -37,7 +37,6 @@ class SemanticSearch:
         """
         with open(self.embedded_index_path, 'r') as f:
             data = json.load(f)
-
         return data
 
     def cosine_sim_score(
