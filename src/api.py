@@ -10,9 +10,9 @@ def read_root() -> dict[str, str]:
 	return {"hello": "world"}
 
 @app.get('/example/v1/counter')
-def counter() -> Generator | str:
-	for i in range(10):
-		yield i
-		sleep(100)
-
-	return "Hamza is the best dev."
+def example(name: str, age: int) -> dict[str, int]:
+	if len(name) > 10:
+		raise ValueError("the name is longer then 10 chars")
+	if age < 0 or age > 100:
+		raise ValueError("the age is invalid!")
+	return {name: age}
