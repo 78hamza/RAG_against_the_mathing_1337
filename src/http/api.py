@@ -21,8 +21,8 @@ app = FastAPI()
 def search_request(
 	query: str,
 	k: int,
-	semantic: bool,
-	hybrid: bool
+	semantic: bool = False,
+	hybrid: bool = False
 ) -> SearchResponse:
 	retrieved_snippets: list[dict[str, float]] = MAIN.search(
 		query,
