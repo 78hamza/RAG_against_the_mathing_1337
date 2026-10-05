@@ -68,7 +68,7 @@
           document.getElementById('result').innerHTML = `<strong>Answer:</strong><br>${data.answer}`
         }
         
-        function renderSources(sources) {
+        function renderSources(source) {
           const html = source.map(s =>
               `<div class="source">${s.file_path} [${s.first_character_index}–${s.last_character_index}]</div>`
           ).join('');
