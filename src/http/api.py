@@ -12,16 +12,17 @@ from src.schemas.minimal_source import MinimalSource
 
 
 MAIN: Main = Main()
-STATIC_PATH: str = "src/http/static/index.html"
+STATIC_FILE_PATH: str = "src/http/static/index.html"
+STATIC_PATH: str = "src/http/static"
 
 app = FastAPI()
 
-app.mount('/static', StaticFiles(directory='/static'), name="static")
+app.mount(STATIC_PATH, StaticFiles(directory=STATIC_PATH), name="static")
 
 
 @app.get('/')
 def serve_index() -> FileResponse:
-	return FileResponse(STATIC_PATH)
+	return FileResponse(STATIC_FILE_PATH)
 
 
 @app.get('/search')
