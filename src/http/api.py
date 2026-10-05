@@ -1,6 +1,7 @@
 from typing import Any
 from fastapi import FastAPI
-
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from src.__main__ import Main
 
@@ -11,11 +12,17 @@ from src.schemas.minimal_source import MinimalSource
 
 
 MAIN: Main = Main()
+STATIC_PATH: str = "src/http/static/index.html"
 
 app = FastAPI()
 
+app.mount('/static', StaticFiles(directory='/static'), name="static")
 
-# i have to add another function as to index
+
+@app.get('/')
+def serve_index() -> FileResponse:
+	return FileResponse(STATIC_PATH)
+
 
 @app.get('/search')
 def search_request(
@@ -35,7 +42,7 @@ def search_request(
 
 	minimal_sources: list[MinimalSource] = []
 	for i in retrieved_snippets:
-		ch_id, _ = list(i.items())[0]
+		ch_id, _ = list(i.items())[0] # noqa
 		file_path: str = chunk_meta['chunks'][ch_id]['file_path']
 		start: int = chunk_meta['chunks'][ch_id]['start']
 		end: int = chunk_meta['chunks'][ch_id]['end']
