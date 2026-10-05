@@ -17,7 +17,7 @@ def generate(
     tokenizer: AutoTokenizer,
     messages: list[dict[str, str]],
     max_new_tokens: int
-) -> Any:
+) -> str:
     input_ids = tokenizer.apply_chat_template(
     messages,
     add_generation_prompt=True,

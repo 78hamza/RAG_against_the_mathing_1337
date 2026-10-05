@@ -518,7 +518,13 @@ class Main:
             json.dump(res, f, indent=2)
         return f"Saved student_search_results to {output_path}"
 
-    def answer(self, query: str, k: int) -> str:
+    def answer(
+    self,
+    query: str,
+    k: int,
+    semantic: bool = False,
+    hybrid: bool = False
+    ) -> str:
         """
         Answer a single query using the retrieved context.
 
@@ -537,7 +543,7 @@ class Main:
                 " Run command `index max_chunk_size`"
             )
 
-        relevent_chunks = self.search(query, k)
+        relevent_chunks = self.search(query, k, semantic, hybrid)
 
         chunks: list[str] = load_chunks_text(
             relevent_chunks,

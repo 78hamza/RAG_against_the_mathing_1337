@@ -55,8 +55,13 @@ def search_request(
 
 
 @app.get('/answer')
-def answer_request(query: str, k: int) -> AnswerResponse:
-	answer: str = MAIN.answer(query, k)
+def answer_request(
+	query: str,
+	k: int,
+	semantic: bool = False,
+	hybrid: bool = False
+) -> AnswerResponse:
+	answer: str = MAIN.answer(query, k, semantic, hybrid)
 	return AnswerResponse(
 		query=query,
 		answer=answer
