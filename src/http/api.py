@@ -1,4 +1,5 @@
 from typing import Any
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -12,17 +13,17 @@ from src.schemas.minimal_source import MinimalSource
 
 
 MAIN: Main = Main()
-STATIC_FILE_PATH: str = "/src/http/static/index.html"
-STATIC_PATH: str = "/src/http/static"
+BASE_DIR: str = Path(__file__).resolve().parent
+STATIC_PATH: str = BASE_DIR / "static"
 
 app = FastAPI()
 
-app.mount(STATIC_PATH, StaticFiles(directory=STATIC_PATH), name="static")
+app.mount('/static', StaticFiles(directory=str(STATIC_PATH)), name="static")
 
 
 @app.get('/')
-def serve_index() -> FileResponse:
-	return FileResponse(STATIC_FILE_PATH)
+async def serve_index() -> FileResponse:
+	return FileResponse(STATIC_PATH / "index.html")
 
 
 @app.get('/search')
