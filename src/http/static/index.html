@@ -27,7 +27,6 @@
         
         <br>
         <h4 style="color: red;">Note: if you choose semantic search above, hybrid search is unreached!</h4>
-        <br>
  
         <label for="hybrid-search">Hybrid search:</label>
         <select name="boolean_choice_hybrid_search" id="hybrid-search">
@@ -48,7 +47,7 @@
         async function search() {
           const query = document.getElementById('query').value;
           const k = document.getElementById('k').value;
-          const semantic = docuemnt.getElementById('semantic-search').value;
+          const semantic = document.getElementById('semantic-search').value;
           const hybrid = document.getElementById('hybrid-search').value;
           const res = await fetch(
             `/search?query=${encodeURIComponent(query)}&k=${k}&semantic=${semantic}&hybrid=${hybrid}`
@@ -60,7 +59,7 @@
         async function ask() {
           const query = document.getElementById('query').value;
           const k = document.getElementById('k').value;
-          const semantic = docuemnt.getElementById('semantic-search').value;
+          const semantic = document.getElementById('semantic-search').value;
           const hybrid = document.getElementById('hybrid-search').value;
           const res = await fetch(
             `/answer?query=${encodeURIComponent(query)}&k=${k}&semantic=${semantic}&hybrid=${hybrid}`
