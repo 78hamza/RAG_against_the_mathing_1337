@@ -53,7 +53,7 @@
             `/search?query=${encodeURIComponent(query)}&k=${k}&semantic=${semantic}&hybrid=${hybrid}`
           );
           const data = await res.json();
-          renderSources(data.retrieved_sources)
+          renderSources(data.retrieved_snippets)
         }
 
         async function ask() {
