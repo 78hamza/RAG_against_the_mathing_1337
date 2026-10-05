@@ -12,8 +12,8 @@ from src.schemas.minimal_source import MinimalSource
 
 
 MAIN: Main = Main()
-STATIC_FILE_PATH: str = "src/http/static/index.html"
-STATIC_PATH: str = "src/http/static"
+STATIC_FILE_PATH: str = "/src/http/static/index.html"
+STATIC_PATH: str = "/src/http/static"
 
 app = FastAPI()
 
