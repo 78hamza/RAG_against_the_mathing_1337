@@ -66,8 +66,9 @@ class SemanticSearch:
             (chunk_id) with their scores
         """
         scores: dict[str, float] = {}
+        embedding_model = self.load_model
 
-        embedded_query_vec: np.ndarray = self.model.encode(query)
+        embedded_query_vec: np.ndarray = embedding_model.encode(query)
         for ch_id, vec in self.embedded_index.items():
             np_vec: np.ndarray = np.array(vec)
             cosine_similarity: float = self.cosine_sim_score(
