@@ -30,10 +30,11 @@ install:
 	uv sync
 
 run:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL)
+	uv run $(PYTHON) -m $(SRC)
 
 index:
-	uv run $(PYTHON) -m $(SRC) index \
+	uv run $(PYTHON) -m $(SRC) \
+	    index \
 		--max_chunk_size=$(MAX_CHUNK_SIZE) \
 		$(if $(filter true,$(EMBEDDED)),--embedded,)
 
