@@ -11,7 +11,7 @@ class SemanticSearch:
     ) -> None:
         self.model_name: str = embedded_model_name
         self.embedded_index_path: str = embedded_index_path
-        self.model: SentenceTransformer = None
+        self._model: SentenceTransformer = None
         self.embedded_index: dict[str, np.ndarray] = self.load_embedded_index
 
     @property
@@ -22,9 +22,10 @@ class SemanticSearch:
         Returns:
             SentenceTransformer model.
         """
-        if not self.model:
+        if not self._model:
             model: SentenceTransformer = SentenceTransformer(self.model_name)
-            self.model = model
+            self._model = model
+        return self._model
 
     @property
     def load_embedded_index(self) -> dict[str, np.ndarray]:
