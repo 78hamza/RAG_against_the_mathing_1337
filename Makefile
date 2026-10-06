@@ -34,18 +34,22 @@ run:
 	uv run $(PYTHON) -m $(SRC)
 
 index:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+	uv run $(PYTHON) -m $(SRC) \
+		--model_name=$(MODEL) \
+		--embedding_model_name=$(EMBEDDING_MODEL) \
 		index \
 		--max_chunk_size=$(MAX_CHUNK_SIZE) \
-		$(if $(filter true,$(EMBEDDED)),--embedded,)
+		$(if $(filter true,$(EMBEDDED)),--embedded)
 
 search:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+	uv run $(PYTHON) -m $(SRC) \
+		--model_name=$(MODEL) \
+		--embedding_model_name=$(EMBEDDING_MODEL) \
 		search \
-		--query=$(QUERY) \
+		--query="$(QUERY)" \
 		--k=$(K) \
-		$(if $(filter true,$(SEMANTIC)),--semantic,) \
-		$(if $(filter true,$(HYBRID)),--hybrid,)
+		$(if $(filter true,$(SEMANTIC)),--semantic) \
+		$(if $(filter true,$(HYBRID)),--hybrid)
 
 search_dataset:
 	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
