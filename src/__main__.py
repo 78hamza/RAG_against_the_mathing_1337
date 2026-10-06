@@ -193,15 +193,10 @@ def student_load_chunks(
 
 
 def semantic_search(
-        embedding_model_name: str,
-        embedded_index_path: str,
+        searcher: SemanticSearch,
         query: str,
         top_k: int
 ) -> list[dict[str, float]]:
-    searcher: SemanticSearch = SemanticSearch(
-        embedding_model_name,
-        embedded_index_path
-    )
     return searcher.semantic_search(query, top_k)
 
 
@@ -335,10 +330,13 @@ class Main:
                     "Embedded indexing not processed yet. "
                     "Please do the embedding indexing first!"
                 )
+            searcher: SemanticSearch = SemanticSearch(
+            self.embedding_model,
+            FactoryFiles.EMBEDDED_INDEX_PATH.value
+            )
             return (
                 semantic_search(
-                    self.embedding_model,
-                    FactoryFiles.EMBEDDED_INDEX_PATH.value,
+                	searcher,
                     query,
                     k
                 )

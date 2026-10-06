@@ -11,20 +11,20 @@ class SemanticSearch:
     ) -> None:
         self.model_name: str = embedded_model_name
         self.embedded_index_path: str = embedded_index_path
-        self.model: SentenceTransformer = self.load_model
+        self.model: SentenceTransformer = None
         self.embedded_index: dict[str, np.ndarray] = self.load_embedded_index
 
     @property
-    def load_model(self) -> SentenceTransformer:
+    def load_model(self) -> None:
         """
         Loads the embeddings model.
 
         Returns:
             SentenceTransformer model.
         """
-
-        model: SentenceTransformer = SentenceTransformer(self.model_name)
-        return model
+        if not self.model:
+            model: SentenceTransformer = SentenceTransformer(self.model_name)
+            self.model = model
 
     @property
     def load_embedded_index(self) -> dict[str, np.ndarray]:
