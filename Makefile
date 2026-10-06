@@ -2,6 +2,7 @@ PYTHON := python3
 SRC := src
 
 MODEL ?= "Qwen/Qwen3-0.6B"
+EMBEDDING_MODEL ?= "sentence-transformers/all-MiniLM-L6-v2"
 
 MAX_CHUNK_SIZE ?= 2000
 EMBEDDED       ?= false
@@ -33,20 +34,22 @@ run:
 	uv run $(PYTHON) -m $(SRC)
 
 index:
-	uv run $(PYTHON) -m $(SRC) \
-	    index \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		index \
 		--max_chunk_size=$(MAX_CHUNK_SIZE) \
 		$(if $(filter true,$(EMBEDDED)),--embedded,)
 
 search:
-	uv run $(PYTHON) -m $(SRC) search \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		search \
 		--query=$(QUERY) \
 		--k=$(K) \
 		$(if $(filter true,$(SEMANTIC)),--semantic,) \
 		$(if $(filter true,$(HYBRID)),--hybrid,)
 
 search_dataset:
-	uv run $(PYTHON) -m $(SRC) search_dataset \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		search_dataset \
 		--dataset_path=$(DATASET_PATH) \
 		--k=$(K) \
 		--save_directory=$(SAVE_DIRECTORY) \
@@ -54,23 +57,26 @@ search_dataset:
 		$(if $(filter true,$(HYBRID)),--hybrid,)
 
 answer:
-	uv run $(PYTHON) -m $(SRC) answer \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		answer \
 		--query=$(QUERY) \
 		--k=$(K)
 
 answer_dataset:
-	uv run $(PYTHON) -m $(SRC) answer_dataset \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		answer_dataset \
 		--student_search_results_path=$(STUDENT_SEARCH_RESULT) \
 		--save_directory=$(SAVE_DIRECTORY_ANSWER)
 
 evaluate:
-	uv run $(PYTHON) -m $(SRC) evaluate \
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+		evaluate \
 		--student_search_results_path=$(STUDENT_SEARCH_RESULT) \
 		--dataset_path=$(DATASET_PATH)
 
 
 debug:
-	uv run $(PYTHON) -m pdb -m $(SRC)
+	uv run $(PYTHON) -m pdb -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL)
 
 clean:
 	rm -rf __pycache__ .mypy_cache .pytest_cache
