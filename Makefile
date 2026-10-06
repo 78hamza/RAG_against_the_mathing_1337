@@ -1,6 +1,8 @@
 PYTHON := python3
 SRC := src
 
+MODEL ?= "Qwen/Qwen3-0.6B"
+
 MAX_CHUNK_SIZE ?= 2000
 EMBEDDED       ?= false
 SEMANTIC       ?= false
@@ -26,6 +28,9 @@ MYPY_FLAGS := \
 
 install:
 	uv sync
+
+run:
+	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL)
 
 index:
 	uv run $(PYTHON) -m $(SRC) index \
@@ -62,8 +67,6 @@ evaluate:
 		--student_search_results_path=$(STUDENT_SEARCH_RESULT) \
 		--dataset_path=$(DATASET_PATH)
 
-run:
-	uv run $(PYTHON) -m $(SRC)
 
 debug:
 	uv run $(PYTHON) -m pdb -m $(SRC)

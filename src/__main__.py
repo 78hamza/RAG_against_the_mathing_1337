@@ -206,8 +206,11 @@ def semantic_search(
 
 
 class Main:
-    def __init__(self) -> None:
-        self.model: str = FactoryFiles.MODEL.value
+    def __init__(
+        self,
+        model_name: str = FactoryFiles.MODEL.value
+    ) -> None:
+        self.model: str = model_name
         self._llm: AutoModelForCausalLM = None
         self._tokenizer: AutoTokenizer = None
         self.chunk_meta: dict[str, dict[str, Any]] = {}
