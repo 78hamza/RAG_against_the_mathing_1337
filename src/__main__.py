@@ -72,21 +72,21 @@ from typing import Any
 
 
 class FactoryFiles(Enum):
-    CORPUS_PATH: str = "data/raw/vllm-0.10.1"
-    PROCESSED_PATH: str = "data/processed"
-    CHUNK_META_PATH: str = "data/processed/chunk_meta.json"
-    CHUNK_STATS_PATH: str = "data/processed/chunk_stats.json"
-    POSTINGS_PATH: str = "data/processed/postings_list.json"
-    OTHER_META_DATA_PATH: str = "data/processed/other_meta_data.json"
-    EMBEDDED_INDEX_PATH: str = "data/processed/embedded_index.json"
+    CORPUS_PATH = "data/raw/vllm-0.10.1"
+    PROCESSED_PATH = "data/processed"
+    CHUNK_META_PATH = "data/processed/chunk_meta.json"
+    CHUNK_STATS_PATH = "data/processed/chunk_stats.json"
+    POSTINGS_PATH = "data/processed/postings_list.json"
+    OTHER_META_DATA_PATH = "data/processed/other_meta_data.json"
+    EMBEDDED_INDEX_PATH = "data/processed/embedded_index.json"
 
-    SEPS: list[str] = ['\n\n', '\n', ' ']
-    K1: float = 1.2
-    B: float = 0.75
+    SEPS = ['\n\n', '\n', ' ']
+    K1 = 1.2
+    B = 0.75
 
-    MODEL: str = "Qwen/Qwen3-0.6B"
-    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-    MAX_NEW_TOKENS: int = 500
+    MODEL = "Qwen/Qwen3-0.6B"
+    EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+    MAX_NEW_TOKENS = 500
 
 
 def load_docs(
@@ -114,9 +114,9 @@ def load_docs(
             other_meta_data)
 
 
-def load_chunk_meta(chunk_meta_path: str) -> Any:
+def load_chunk_meta(chunk_meta_path: str) -> dict[str, dict[str, Any]]:
     with open(chunk_meta_path, 'r') as f:
-        chunk_meta = json.load(f)
+        chunk_meta: dict[str, dict[str, Any]] = json.load(f)
     return chunk_meta
 
 
@@ -208,9 +208,11 @@ def semantic_search(
 class Main:
     def __init__(
         self,
-        model_name: str = FactoryFiles.MODEL.value
+        model_name: str = FactoryFiles.MODEL.value,
+        embedding_model_name: str = FactoryFiles.EMBEDDING_MODEL.value
     ) -> None:
         self.model: str = model_name
+        self.embedding_model: str = embedding_model_name
         self._llm: AutoModelForCausalLM = None
         self._tokenizer: AutoTokenizer = None
         self.chunk_meta: dict[str, dict[str, Any]] = {}
@@ -275,7 +277,7 @@ class Main:
                 self.load_chunk_meta
             )
             indexer = EmbeddedIndexer(
-                FactoryFiles.EMBEDDING_MODEL.value,
+                self.embedding_model,
                 chunk_meta,
                 processed_path
             )
@@ -330,7 +332,7 @@ class Main:
                 )
             return (
                 semantic_search(
-                    FactoryFiles.EMBEDDING_MODEL.value,
+                    self.embedding_model,
                     FactoryFiles.EMBEDDED_INDEX_PATH.value,
                     query,
                     k
@@ -387,7 +389,7 @@ class Main:
                 )
             dense_scores: list[dict[str, float]] = (
                 semantic_search(
-                    FactoryFiles.EMBEDDING_MODEL.value,
+                    self.embedding_model,
                     FactoryFiles.EMBEDDED_INDEX_PATH.value,
                     query,
                     k
