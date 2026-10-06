@@ -62,6 +62,7 @@ from src.eval.rag_metrics import rag_metrics_recall
 
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from sentence_transformers import SentenceTransformer
 import fire
 import re
 from tqdm import tqdm
@@ -69,6 +70,7 @@ from enum import Enum
 import json
 import os
 from typing import Any
+import numpy as np
 
 
 class FactoryFiles(Enum):
@@ -175,6 +177,14 @@ def load_chunks_text(
     return res
 
 
+def load_embedded_index(
+    embedded_index_path: str
+) -> dict[str, list[np.ndarray]]:
+    with open(embedded_index_path, 'r') as f:
+        data = json.load(f)
+    return data
+
+
 def student_load_chunks(
     retrieved_sources: list[MinimalSource]
 ) -> list[str]:
@@ -207,16 +217,28 @@ class Main:
         embedding_model_name: str = FactoryFiles.EMBEDDING_MODEL.value
     ) -> None:
         self.model: str = model_name
-        self.embedding_model: str = embedding_model_name
+        self.embedding_model_name: str = embedding_model_name
         self._llm: AutoModelForCausalLM = None
+        self._embedding_model: SentenceTransformer = None
         self._tokenizer: AutoTokenizer = None
         self.chunk_meta: dict[str, dict[str, Any]] = {}
+        self.embedded_index: dict[str, list[np.ndarray]] = {}
 
     @property
     def load_chunk_meta(self) -> dict[str, dict[str, Any]]:
         if not self.chunk_meta:
-            self.chunk_meta = load_chunk_meta(FactoryFiles.CHUNK_META_PATH.value)
+            self.chunk_meta = load_chunk_meta(
+                FactoryFiles.CHUNK_META_PATH.value
+            )
         return self.chunk_meta
+
+    @property
+    def load_embedded_index(self) -> dict[str, list[np.ndarray]]:
+        if not self.embedded_index:
+            self.embedded_index = load_embedded_index(
+                FactoryFiles.EMBEDDED_INDEX_PATH.value
+            )
+        return self.embedded_index
 
     @property
     def load_llm(self) -> AutoModelForCausalLM:
@@ -224,6 +246,15 @@ class Main:
             self._llm = AutoModelForCausalLM.from_pretrained(self.model)
         return self._llm
 
+    @property
+    def load_embedded_model(self) -> SentenceTransformer:
+        if not self._embedding_model:
+            embedding_model: SentenceTransformer = SentenceTransformer(
+                self.embedding_model_name
+            )
+            self._embedding_model = embedding_model
+        return self._embedding_model
+    
     @property
     def load_tokenizer(self) -> AutoTokenizer:
         if not self._tokenizer:
@@ -241,7 +272,7 @@ class Main:
         	raise ValueError(
          	"max_chunk_size must be positive valide integer up to 0!"
          )
-        
+ 
         if not os.path.exists(FactoryFiles.CORPUS_PATH.value):
             raise FileExistsError(
                 f"Path: <{FactoryFiles.CORPUS_PATH.value}> Not exist. "
@@ -330,9 +361,12 @@ class Main:
                     "Embedded indexing not processed yet. "
                     "Please do the embedding indexing first!"
                 )
+            embedded_model = self._embedding_model
+            embedded_index: dict[str, list[np.ndarray]] = self.load_embedded_index
+
             searcher: SemanticSearch = SemanticSearch(
-            self.embedding_model,
-            FactoryFiles.EMBEDDED_INDEX_PATH.value
+                embedded_model,
+                embedded_index
             )
             return (
                 semantic_search(

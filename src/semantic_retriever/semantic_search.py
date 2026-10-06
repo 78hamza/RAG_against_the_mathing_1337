@@ -6,39 +6,11 @@ import json
 class SemanticSearch:
     def __init__(
         self,
-        embedded_model_name: str,
-        embedded_index_path: str
+        embedded_model: SentenceTransformer,
+        embedded_index: dict[str, list[np.ndarray]]
     ) -> None:
-        self.model_name: str = embedded_model_name
-        self.embedded_index_path: str = embedded_index_path
-        self._model: SentenceTransformer = None
-        self.embedded_index: dict[str, np.ndarray] = self.load_embedded_index
-
-    @property
-    def load_model(self) -> None:
-        """
-        Loads the embeddings model.
-
-        Returns:
-            SentenceTransformer model.
-        """
-        if not self._model:
-            model: SentenceTransformer = SentenceTransformer(self.model_name)
-            self._model = model
-        return self._model
-
-    @property
-    def load_embedded_index(self) -> dict[str, np.ndarray]:
-        """
-        Loads the embedded index for the corpus,
-        for similarity calculations
-
-        Returns:
-            The actual index in dict object.
-        """
-        with open(self.embedded_index_path, 'r') as f:
-            data = json.load(f)
-        return data
+        self._model: SentenceTransformer = embedded_model
+        self.embedded_index: dict[str, np.ndarray] = embedded_index
 
     def cosine_sim_score(
         self,
@@ -67,9 +39,8 @@ class SemanticSearch:
             (chunk_id) with their scores
         """
         scores: dict[str, float] = {}
-        embedding_model = self.load_model
 
-        embedded_query_vec: np.ndarray = embedding_model.encode(query)
+        embedded_query_vec: np.ndarray = self._model.encode(query)
         for ch_id, vec in self.embedded_index.items():
             np_vec: np.ndarray = np.array(vec)
             cosine_similarity: float = self.cosine_sim_score(
