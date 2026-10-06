@@ -475,6 +475,11 @@ class Main:
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
+                if ch_id not in chunk_meta:
+                    raise KeyError(
+                 "chunk_id not found in the database."
+                  "You must index again."
+                 )
                 file_path = chunk_meta['chunks'][ch_id].get('file_path')
                 start = chunk_meta['chunks'][ch_id].get('start')
                 end = chunk_meta['chunks'][ch_id].get('end')
@@ -622,8 +627,8 @@ class Main:
         # load questions
         with open(input_path, 'r') as f:
             student_search_result = StudentSearchResults(
-               **json.load(f)
-               )
+            **json.load(f)
+            )
 
         search_results = student_search_result.search_results
         minimal_search_answers: list[MinimalAnswer] = []
