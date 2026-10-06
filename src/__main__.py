@@ -242,6 +242,11 @@ class Main:
         Args:
             max_chunk_size: the max size of a chunk.
         """
+        if max_chunk_size <= 0:
+        	raise ValueError(
+         	"max_chunk_size must be positive valide integer up to 0!"
+         )
+        
         if not os.path.exists(FactoryFiles.CORPUS_PATH.value):
             raise FileExistsError(
                 f"Path: <{FactoryFiles.CORPUS_PATH.value}> Not exist. "
