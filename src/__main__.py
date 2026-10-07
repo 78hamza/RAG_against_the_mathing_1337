@@ -515,7 +515,8 @@ class Main:
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                if ch_id not in chunk_meta:
+                print(ch_id)
+                if ch_id not in chunk_meta['chunks']:
                     raise KeyError(
                  "chunk_id not found in the database."
                   "You must index again."
