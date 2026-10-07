@@ -425,10 +425,17 @@ class Main:
                     "Embedded indexing not processed yet. "
                     "Please do the embedding indexing first!"
                 )
+
+            embedded_model = self.load_embedded_model
+            embedded_index: dict[str, list[np.ndarray]] = self.load_embedded_index
+
+            searcher: SemanticSearch = SemanticSearch(
+                embedded_model,
+                embedded_index
+            )
             dense_scores: list[dict[str, float]] = (
                 semantic_search(
-                    self.embedding_model,
-                    FactoryFiles.EMBEDDED_INDEX_PATH.value,
+                    searcher,
                     query,
                     k
                 )
@@ -508,8 +515,6 @@ class Main:
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                print(chunk_meta)
-                exit()
                 if ch_id not in chunk_meta:
                     raise KeyError(
                  "chunk_id not found in the database."
