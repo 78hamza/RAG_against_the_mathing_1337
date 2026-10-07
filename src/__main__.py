@@ -459,6 +459,7 @@ class Main:
         """
         try:
             chunk_meta = self.load_chunk_meta
+            print("this is the chunk meta:")
             print(chunk_meta)
             exit()
         except (FileNotFoundError, FileExistsError):
