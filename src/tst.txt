@@ -16,7 +16,11 @@ search "valid query" --k 0 and --k -1
 HANDLE ERORR MESSAGE FOR BOTH
 
 answer "valid query" --k 1000 — k larger than corpus/context budget
+-> It takes tiiime and nothing displayed
+
 search_dataset --dataset_path nonexistent.json --k 5 --save_directory /tmp/x
+-> a handleded error: ERORR -> File NOTEXITS.json Not found.
+
 evaluate with mismatched dataset (docs results against code ground truth)
 Run index twice in a row — does the second run overwrite cleanly or corrupt?
 search "query" --k 5 --semantic true --hybrid true together — does hybrid silently ignore semantic or do both fire?

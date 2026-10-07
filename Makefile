@@ -52,7 +52,9 @@ search:
 		$(if $(filter true,$(HYBRID)),--hybrid)
 
 search_dataset:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+	uv run $(PYTHON) -m $(SRC) \
+		--model_name=$(MODEL) \
+		--embedding_model_name=$(EMBEDDING_MODEL) \
 		search_dataset \
 		--dataset_path=$(DATASET_PATH) \
 		--k=$(K) \
