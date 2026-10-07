@@ -1,3 +1,12 @@
+"""
+BaseClassModel of my chunking strategies for both
+markdown and python documents.
+
+Note: for python chunking strategy I did not use any of
+external libraries for parsing and clustering.
+"""
+
+
 from abc import ABC, abstractmethod
 import tqdm
 

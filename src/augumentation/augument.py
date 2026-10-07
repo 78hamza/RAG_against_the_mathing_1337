@@ -1,6 +1,6 @@
 """
 The augumenter its job is to assemble between the instruction,
-question and the chunks
+question and the chunks into a ready chat template for the LLM.
 """
 from transformers import AutoTokenizer
 

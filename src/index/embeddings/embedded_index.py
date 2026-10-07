@@ -1,5 +1,7 @@
 from sentence_transformers import SentenceTransformer
 import numpy as np
+
+
 from typing import Any
 import json
 import os
@@ -66,16 +68,3 @@ class EmbeddedIndexer:
             'w'
         ) as f:
             json.dump(res, f, indent=4)
-
-
-if __name__ == "__main__":
-    model_name = "sentence-transformers/all-MiniLM-L6-v2"
-    output_directory = "data/processed"
-    chunk_meta_path = "data/processed/chunk_meta.json"
-    indexer = EmbeddedIndexer(
-        model_name,
-        chunk_meta_path,
-        output_directory
-    )
-
-    indexer.index()

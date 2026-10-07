@@ -1,7 +1,0 @@
-./moulinette evaluate_student_search_results data/output/search_results/DocsScope/student_search_result.json  data/datasets/AnsweredQuestions/dataset_docs_public.json  --k 10
-
-./moulinette evaluate_student_search_results data/output/search_results/CodeScope/student_search_result.json  data/datasets/AnsweredQuestions/dataset_code_public.json  --k 10
-
-uv run python -m src search_dataset data/datasets/UnansweredQuestions/dataset_docs_public.json 10 /goinfre/hbouzian/rag/data/output/search_results/DocsScope
-
-uv run python -m src search_dataset data/datasets/UnansweredQuestions/dataset_code_public.json 10 /goinfre/hbouzian/rag/data/output/search_results/CodeScope

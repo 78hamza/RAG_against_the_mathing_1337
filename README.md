@@ -110,3 +110,149 @@ Transformers - Documentation.
     FaseAPI documentation.
 </a>
 
+
+
+## evaluations
+
+-> semantic:
+
+*docs*
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_docs_public.json --k=10
+Student data is valid: True
+Total number of questions: 100
+Total number of questions with sources: 100
+Total number of questions with student sources: 100
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 100
+📈 Recall@1: 0.380 (38.0%)
+📈 Recall@3: 0.550 (55.0%)
+📈 Recall@5: 0.600 (60.0%)
+📈 Recall@10: 0.650 (65.0%)
+{'recall@1': 0.38, 'recall@3': 0.55, 'recall@5': 0.6, 'recall@10': 0.65}
+```
+
+-> hybrid:
+
+*code*
+
+### code:
+
+*semantic*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_code_public.json --k=10
+Student data is valid: True
+Total number of questions: 99
+Total number of questions with sources: 99
+Total number of questions with student sources: 99
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 99
+📈 Recall@1: 0.212 (21.2%)
+📈 Recall@3: 0.323 (32.3%)
+📈 Recall@5: 0.364 (36.4%)
+📈 Recall@10: 0.465 (46.5%)
+{'recall@1': 0.21212121212121213, 'recall@3': 0.32323232323232326, 'recall@5': 0.36363636363636365, 'recall@10': 0.46464646464646464}
+```
+
+*hybrid*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_code_public.json --k=10
+Student data is valid: True
+Total number of questions: 99
+Total number of questions with sources: 99
+Total number of questions with student sources: 99
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 99
+📈 Recall@1: 0.253 (25.3%)
+📈 Recall@3: 0.556 (55.6%)
+📈 Recall@5: 0.636 (63.6%)
+📈 Recall@10: 0.737 (73.7%)
+{'recall@1': 0.25252525252525254, 'recall@3': 0.5555555555555556, 'recall@5': 0.6363636363636364, 'recall@10': 0.7373737373737373}
+```
+
+*standard / lexical search*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_code_public.json --k=10
+Student data is valid: True
+Total number of questions: 99
+Total number of questions with sources: 99
+Total number of questions with student sources: 99
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 99
+📈 Recall@1: 0.364 (36.4%)
+📈 Recall@3: 0.586 (58.6%)
+📈 Recall@5: 0.636 (63.6%)
+📈 Recall@10: 0.707 (70.7%)
+{'recall@1': 0.36363636363636365, 'recall@3': 0.5858585858585859, 'recall@5': 0.6363636363636364, 'recall@10': 0.7070707070707071}
+```
+
+
+### docs:
+
+*semantic*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_docs_public.json --k=10 
+Student data is valid: True
+Total number of questions: 100
+Total number of questions with sources: 100
+Total number of questions with student sources: 100
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 100
+📈 Recall@1: 0.380 (38.0%)
+📈 Recall@3: 0.550 (55.0%)
+📈 Recall@5: 0.600 (60.0%)
+📈 Recall@10: 0.650 (65.0%)
+{'recall@1': 0.38, 'recall@3': 0.55, 'recall@5': 0.6, 'recall@10': 0.65}
+```
+
+*hybrid*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_docs_public.json --k=10
+Student data is valid: True
+Total number of questions: 100
+Total number of questions with sources: 100
+Total number of questions with student sources: 100
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 100
+📈 Recall@1: 0.580 (58.0%)
+📈 Recall@3: 0.710 (71.0%)
+📈 Recall@5: 0.800 (80.0%)
+📈 Recall@10: 0.850 (85.0%)
+{'recall@1': 0.58, 'recall@3': 0.71, 'recall@5': 0.8, 'recall@10': 0.85}
+```
+
+*standard / lexical search*
+
+```bash
+➜  rag git:(evaluations) ✗ ./moulinette-fedora evaluate_student_search_results data/output/search_results/UnansweredQuestions/student_search_result.json data/datasets/AnsweredQuestions/dataset_docs_public.json --k=10
+Student data is valid: True
+Total number of questions: 100
+Total number of questions with sources: 100
+Total number of questions with student sources: 100
+
+🎯 Evaluation Results
+========================================
+📊 Questions evaluated: 100
+📈 Recall@1: 0.620 (62.0%)
+📈 Recall@3: 0.770 (77.0%)
+📈 Recall@5: 0.820 (82.0%)
+📈 Recall@10: 0.880 (88.0%)
+{'recall@1': 0.62, 'recall@3': 0.77, 'recall@5': 0.82, 'recall@10': 0.88}
+```

@@ -9,10 +9,15 @@ def iou_calculation(
     span1: tuple[int, int],
     span2: tuple[int, int]
 ) -> float:
-    intersection = max(0, min(span1[1], span2[1])
-        - max(span1[0], span2[0]))
-    union = ((span1[1] - span1[0]) +
-        (span2[1] - span2[0])) - intersection
+    intersection = max(
+        0,
+        min(span1[1], span2[1]) -
+        max(span1[0], span2[0])
+    )
+    union = (
+        (span1[1] - span1[0]) +
+        (span2[1] - span2[0])
+    ) - intersection
     return intersection / union if union > 0 else 0
 
 
