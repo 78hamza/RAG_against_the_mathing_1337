@@ -1,0 +1,12 @@
+Run these, report what happens for each:
+
+search "" --k 5 — empty query
+search "xyzqwerty123nonsense" --k 5 — zero matching tokens
+search "the" --k 5 — pure stopword, matches almost everything
+index --max_chunk_size 0 and --max_chunk_size -5
+search "valid query" --k 0 and --k -1
+answer "valid query" --k 1000 — k larger than corpus/context budget
+search_dataset --dataset_path nonexistent.json --k 5 --save_directory /tmp/x
+evaluate with mismatched dataset (docs results against code ground truth)
+Run index twice in a row — does the second run overwrite cleanly or corrupt?
+search "query" --k 5 --semantic true --hybrid true together — does hybrid silently ignore semantic or do both fire?
