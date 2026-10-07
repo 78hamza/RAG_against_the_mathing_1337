@@ -170,7 +170,7 @@ class Chunker(ABC):
             return self.split_by_fixed_size(span, max_chunk_size)
         spans = self.splitter(span, text, max_chunk_size, seps)
         for sp in spans:
-            if (sp[1] - sp[1] <= max_chunk_size):
+            if (sp[1] - sp[0] <= max_chunk_size):
                 out.append(sp)
             else:
                 out.extend(

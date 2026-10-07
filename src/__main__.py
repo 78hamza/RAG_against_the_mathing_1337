@@ -82,7 +82,6 @@ class FactoryFiles(Enum):
     OTHER_META_DATA_PATH = "data/processed/other_meta_data.json"
     EMBEDDED_INDEX_PATH = "data/processed/embedded_index.json"
 
-    SEPS = ['\n\n', '\n', ' ']
     K1 = 1.2
     B = 0.75
 
@@ -268,6 +267,8 @@ class Main:
         Args:
             max_chunk_size: the max size of a chunk.
         """
+        SEPS: list[str] = ['\n\n', '\n', ' ']
+
         if max_chunk_size <= 0:
         	raise ValueError(
          	"max_chunk_size must be positive valide integer up to 0!"
@@ -289,7 +290,7 @@ class Main:
         indexer = Indexer(corpus_path)
 
         indexer.chunk_meta_generate(
-            FactoryFiles.SEPS.value,
+            SEPS,
             max_chunk_size
             )
 
