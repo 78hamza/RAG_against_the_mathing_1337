@@ -459,9 +459,6 @@ class Main:
         """
         try:
             chunk_meta = self.load_chunk_meta
-            print("this is the chunk meta:")
-            print(chunk_meta)
-            exit()
         except (FileNotFoundError, FileExistsError):
             raise NotImplementedError(
                 "You must index first!"
@@ -510,6 +507,7 @@ class Main:
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
+                print(chunk_meta)
                 if ch_id not in chunk_meta:
                     raise KeyError(
                  "chunk_id not found in the database."
