@@ -628,7 +628,7 @@ class Main:
     def answer_dataset(
         self,
         student_search_results_path: str,
-        save_directory: str
+        save_directory: str,
     ) -> str:
         """
         Generate answers for a dataset, producing a

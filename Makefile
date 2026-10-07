@@ -57,17 +57,23 @@ search_dataset:
 		--dataset_path=$(DATASET_PATH) \
 		--k=$(K) \
 		--save_directory=$(SAVE_DIRECTORY) \
-		$(if $(filter true,$(SEMANTIC)),--semantic,) \
-		$(if $(filter true,$(HYBRID)),--hybrid,)
+		$(if $(filter true,$(SEMANTIC)),--semantic) \
+		$(if $(filter true,$(HYBRID)),--hybrid)
 
 answer:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+	uv run $(PYTHON) -m $(SRC) \
+		--model_name=$(MODEL) \
+		--embedding_model_name=$(EMBEDDING_MODEL) \
 		answer \
 		--query=$(QUERY) \
-		--k=$(K)
+		--k=$(K) \
+		$(if $(filter true,$(SEMANTIC)),--semantic) \
+		$(if $(filter true,$(HYBRID)),--hybrid)
 
 answer_dataset:
-	uv run $(PYTHON) -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL) \
+	uv run $(PYTHON) -m $(SRC) \
+		--model_name=$(MODEL) \
+		--embedding_model_name=$(EMBEDDING_MODEL) \
 		answer_dataset \
 		--student_search_results_path=$(STUDENT_SEARCH_RESULT) \
 		--save_directory=$(SAVE_DIRECTORY_ANSWER)
