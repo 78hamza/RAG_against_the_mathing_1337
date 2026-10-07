@@ -605,7 +605,6 @@ class Main:
             relevent_chunks,
             chunk_meta
         )
-        print(len(chunks))
 
         llm = self.load_llm
         tokenizer = self.load_tokenizer
