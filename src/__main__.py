@@ -308,7 +308,7 @@ class Main:
                 self.load_chunk_meta
             )
             indexer = EmbeddedIndexer(
-                self.embedding_model,
+                self._embedding_model,
                 chunk_meta,
                 processed_path
             )
