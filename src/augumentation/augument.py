@@ -50,6 +50,7 @@ reply:'I am only trained to answer questions about vLLM.'
                 chunks_str += '\n'
 
     messages.append({"role":"system", "content": instruction})
+    print(instruction)
     messages.append({"role":"user", "content": chunks_str})
     messages.append({"role":"user", "content": question})
     return messages
