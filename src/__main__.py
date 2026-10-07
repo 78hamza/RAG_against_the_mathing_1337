@@ -361,7 +361,7 @@ class Main:
                     "Embedded indexing not processed yet. "
                     "Please do the embedding indexing first!"
                 )
-            embedded_model = self._embedding_model
+            embedded_model = self.load_embedded_model
             embedded_index: dict[str, list[np.ndarray]] = self.load_embedded_index
 
             searcher: SemanticSearch = SemanticSearch(
@@ -507,10 +507,10 @@ class Main:
             for sn in snippets:
                 x = [(s, v) for s, v in sn.items()]
                 ch_id = x[0][0]
-                if not chunk_meta:
-                    raise ValueError("sir a w9")
-                else:
-                    raise ValueError("mal had la9lawi")
+                # if not chunk_meta:
+                #     raise ValueError("sir a w9")
+                # else:
+                #     raise ValueError("mal had la9lawi")
                 if ch_id not in chunk_meta:
                     raise KeyError(
                  "chunk_id not found in the database."
