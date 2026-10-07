@@ -460,6 +460,7 @@ class Main:
         try:
             chunk_meta = self.load_chunk_meta
             print(chunk_meta)
+            exit()
         except (FileNotFoundError, FileExistsError):
             raise NotImplementedError(
                 "You must index first!"
