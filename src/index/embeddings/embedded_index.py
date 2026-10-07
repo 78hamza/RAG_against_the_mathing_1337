@@ -9,26 +9,13 @@ from tqdm import tqdm
 class EmbeddedIndexer:
     def __init__(
         self,
-        embedding_model_name: str,
+        embedding_model: SentenceTransformer,
         chunk_meta: dict[str, dict[str, Any]],
         output_directory: str
     ) -> None:
-        self.model_name: str = embedding_model_name
-        self.model: SentenceTransformer = self.load_model
+        self.model = embedding_model
         self.chunks: dict[str, dict[str, dict[str, Any]]] = chunk_meta
         self.output_director: str = output_directory
-
-    @property
-    def load_model(self) -> SentenceTransformer:
-        """
-        Loads the embeddings model.
-
-        Returns:
-            SentenceTransformer model.
-        """
-
-        model: SentenceTransformer = SentenceTransformer(self.model_name)
-        return model
 
     def load_text(
         self,
