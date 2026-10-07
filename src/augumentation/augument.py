@@ -35,22 +35,36 @@ reply:'I am only trained to answer questions about vLLM.'
 
     messages: list[dict[str, str]] = []
 
+    buffer = 50 # for model tokenizer special tokens
     instru_input_ids_sum = len(tokenizer.encode(instruction))
     question_input_ids_sum = len(tokenizer.encode(question))
 
-    available_size = model_context_window_size - (instru_input_ids_sum + question_input_ids_sum)
+    available_size = model_context_window_size - (
+        instru_input_ids_sum +
+        question_input_ids_sum +
+        buffer
+    )
 
-    chunks_str = ""
-    for i, c in enumerate(chunks):
-        chunks_str_input_ids_sum = len(tokenizer.encode(chunks_str))
-        c_input_ids_sum = len(tokenizer.encode(c))
-        if (c_input_ids_sum + chunks_str_input_ids_sum) <= available_size:
-            chunks_str += c
-            if i < len(chunks) - 1:
-                chunks_str += '\n'
+    valid_chunks: list[str] = []
+    actual_len: int = 0
+    for c in chunks:
+        c_input_ids_len = len(tokenizer.encode(c))
+        if (actual_len + c_input_ids_len) < available_size:
+            valid_chunks.append(c)
+            actual_len += (c_input_ids_len + 1) # +1 for the newline character
+        else:
+            break
+    
+    context_string: str = "\n".join(valid_chunks) 
 
-    messages.append({"role":"system", "content": instruction})
-    print(instruction)
-    messages.append({"role":"user", "content": chunks_str})
-    messages.append({"role":"user", "content": question})
+    messages = [
+        {"role": "system", "content": instruction},
+        {
+            "role": "user",
+            "content": (
+                f"Context:\n{context_string}\nQuestions: {question}"
+            )
+        }
+    ]
+
     return messages
