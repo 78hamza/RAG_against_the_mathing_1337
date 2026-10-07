@@ -256,3 +256,5 @@ Total number of questions with student sources: 100
 📈 Recall@10: 0.880 (88.0%)
 {'recall@1': 0.62, 'recall@3': 0.77, 'recall@5': 0.82, 'recall@10': 0.88}
 ```
+
+embeddeding mode = BAAI/bge-large-en-v1.5

@@ -60,19 +60,3 @@ class SemanticSearch:
             res.append(raw)
 
         return res[:top_k]
-
-
-if __name__ == "__main__":
-    import sys
-
-    embedded_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
-    embedded_index_path: str = sys.argv[1]
-    query: str = sys.argv[2]
-    top_k: int = int(sys.argv[3])
-
-    semantic_search = SemanticSearch(embedded_model_name,
-        embedded_index_path)
-
-    retrieved_snippets = semantic_search.semantic_search(query, top_k)
-
-    print(retrieved_snippets)
