@@ -307,8 +307,9 @@ class Main:
             chunk_meta: dict[str, dict[str, Any]] = (
                 self.load_chunk_meta
             )
+            embedded_model = self.load_embedded_model
             indexer = EmbeddedIndexer(
-                self._embedding_model,
+                embedded_model,
                 chunk_meta,
                 processed_path
             )
