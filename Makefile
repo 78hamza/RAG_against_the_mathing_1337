@@ -90,6 +90,9 @@ evaluate:
 debug:
 	uv run $(PYTHON) -m pdb -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL)
 
+api:
+	uv run 
+
 clean:
 	rm -rf __pycache__ .mypy_cache .pytest_cache
 	find . -type d -name "__pycache__" -exec rm -rf {} +

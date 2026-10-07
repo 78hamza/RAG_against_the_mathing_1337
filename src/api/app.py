@@ -1,15 +1,18 @@
 from typing import Any
 from pathlib import Path
+
+
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+
+
 from json import JSONDecodeError
 
+
 from src.__main__ import Main
-
-
-from src.http.models import SearchResponse
-from src.http.models import AnswerResponse
+from src.api.models import SearchResponse
+from src.api.models import AnswerResponse
 from src.schemas.minimal_source import MinimalSource
 
 
