@@ -1,10 +1,20 @@
 Run these, report what happens for each:
 
 search "" --k 5 — empty query
+-> handled error message 
+
 search "xyzqwerty123nonsense" --k 5 — zero matching tokens
+-> nothing displayed
+
 search "the" --k 5 — pure stopword, matches almost everything
+-> nothing displayed
+
 index --max_chunk_size 0 and --max_chunk_size -5
+-> HANDLE ERORR MESSAGE: ERORR -> max_chunk_size must be positive valide integer up to 0!
+
 search "valid query" --k 0 and --k -1
+HANDLE ERORR MESSAGE FOR BOTH
+
 answer "valid query" --k 1000 — k larger than corpus/context budget
 search_dataset --dataset_path nonexistent.json --k 5 --save_directory /tmp/x
 evaluate with mismatched dataset (docs results against code ground truth)
