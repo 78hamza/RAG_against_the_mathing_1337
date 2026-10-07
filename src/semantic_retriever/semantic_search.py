@@ -41,7 +41,7 @@ class SemanticSearch:
         scores: dict[str, float] = {}
 
         embedded_query_vec: np.ndarray = self._model.encode(query)
-        print(embedded_index)
+        print(self.embedded_index)
         exit()
         for ch_id, vec in self.embedded_index.items():
             np_vec: np.ndarray = np.array(vec)
