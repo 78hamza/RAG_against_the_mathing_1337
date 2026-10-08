@@ -17,6 +17,15 @@ class SemanticSearch:
         embedded_query_vec: np.ndarray,
         vector: np.ndarray
     ) -> float:
+        if embedded_query_vec.shape[0] != vector.shape[0]:
+            raise ValueError(
+                "Dimension mismatch! Query is"
+                f" {embedded_query_vec.shape[0]}d, "
+                "but indexed doc vector is"
+                f"{vector.shape[0]}d. "
+                "You need to regenerate your index with the new model."
+            )
+
         cosine_similarity: float = np.dot(embedded_query_vec, vector) / (
             np.linalg.norm(embedded_query_vec) * np.linalg.norm(vector)
         )
