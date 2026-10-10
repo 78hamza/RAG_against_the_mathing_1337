@@ -138,22 +138,16 @@ class Chunker(ABC):
         Returns:
             A list of spans.
         """
-        sps: list[tuple[int, int]] = []
+        chunks: list[tuple[int, int]] = []
 
-        start, end = span[0], span[1]
-        if start == end:
-            return sps
+        start, end = span
 
-        while True:
-            next_stop = start + max_chunk_size
-            if next_stop <= end:
-                sps.append((start, next_stop))
-                start = next_stop
-            else:
-                next_stop = end
-                sps.append((start, next_stop))
-                break
-        return sps
+        while start < end:
+            next_stop = min((start + max_chunk_size), end)
+            chunks.append((start, next_stop))
+            start = next_stop
+
+        return chunks
 
     @abstractmethod
     def recursive_splits(
