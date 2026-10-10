@@ -255,5 +255,3 @@ Interactive docs are at `/docs` and the web page at `/`.
 - Query optimization example: https://www.kaggle.com/code/gabrielvinicius/advanced-rag-query-optimization
 
 AI usage: Claude was used as a tutor to explain concepts (BM25, tokenization, recursive splitting, RRF, FastAPI), to review code and to debug. The chunkers, tokenizer, indexer, retrievers, fusion, CLI and evaluation were written by me. The static web page and Makefile snippets were produced with its help.
-
-docker builder prune -a --force
