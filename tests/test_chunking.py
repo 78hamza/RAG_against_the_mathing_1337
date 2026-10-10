@@ -5,17 +5,18 @@ import pytest
 # Adjust these imports to match your actual project.
 from src.index.chunker import docs_chunker, python_chunker
 
+DOCS = docs_chunker.MarkdownChunker()
 
 @pytest.mark.parametrize("content", ["", "   ", "\n\n"])
 def test_markdown_empty_content(content: str) -> None:
-    chunks = chunk_markdown(content, max_chunk_size=2000)
+    chunks = docs_chunker(content, max_chunk_size=2000)
     assert chunks == [] or all(not chunk.strip() for chunk in chunks)
 
 
 def test_markdown_chunks_respect_max_size() -> None:
     content = "\n\n".join(f"Section {i}\n" + "x" * 150 for i in range(30))
 
-    chunks = chunk_markdown(content, max_chunk_size=200)
+    chunks = docs_chunker(content, max_chunk_size=200)
 
     assert chunks
     assert all(len(chunk) <= 200 for chunk in chunks)
@@ -24,7 +25,7 @@ def test_markdown_chunks_respect_max_size() -> None:
 def test_markdown_preserves_content() -> None:
     content = "# Title\n\nFirst paragraph.\n\nSecond paragraph."
 
-    chunks = chunk_markdown(content, max_chunk_size=2000)
+    chunks = docs_chunker(content, max_chunk_size=2000)
 
     combined = "\n".join(chunks)
     assert "Title" in combined
@@ -43,7 +44,7 @@ class Example:
     def second(self):
         return 2
 """
-    chunks = chunk_python(content, max_chunk_size=2000)
+    chunks = python_chunker(content, max_chunk_size=2000)
 
     assert chunks
     for chunk in chunks:
@@ -56,7 +57,7 @@ def test_python_chunks_respect_max_size() -> None:
         for i in range(100)
     )
 
-    chunks = chunk_python(content, max_chunk_size=500)
+    chunks = python_chunker(content, max_chunk_size=500)
 
     assert chunks
     assert all(len(chunk) <= 500 for chunk in chunks)
@@ -65,4 +66,4 @@ def test_python_chunks_respect_max_size() -> None:
 @pytest.mark.parametrize("size", [0, -1])
 def test_chunking_rejects_invalid_max_size(size: int) -> None:
     with pytest.raises((ValueError, TypeError)):
-        chunk_markdown("Some content", max_chunk_size=size)
+        docs_chunker("Some content", max_chunk_size=size)
