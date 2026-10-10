@@ -43,7 +43,7 @@ def tokenizer(
     tokens2 = re.findall(r"[a-zA-Z0-9]+", text2)
 
     batch1 = tokens1 + tokens2
- 
+
     batch2 = [token for token in batch1 if token not in STOP_WORDS]
 
     return batch2

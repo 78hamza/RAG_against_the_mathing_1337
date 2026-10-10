@@ -129,45 +129,55 @@ class Indexer:
         """
         # we will start with markdown files, then python files
         self.chunk_meta['chunks'] = {}
-        for file in tqdm(self.markdown_files,
-                              desc="Chunk Metadata (Markdown files)"):
+        for file in tqdm(
+            self.markdown_files,
+            desc="Chunk Metadata (Markdown files)"
+        ):
             chunks, text = self.markdown_chunks(
                 file,
                 mcs,
                 seps
             )
             for c in chunks:
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
+                ch_id = f'{file}::{c[0]}_{c[-1]}'
                 tokens = tokenizer(c, text)
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
+                self.chunk_meta['chunks'][ch_id] = {
+                    'file_path': file,
+                    'start': c[0],
+                    'end': c[-1],
+                    'tokens': tokens
+                }
 
-        for file in tqdm(self.python_files,
-                              desc="Chunk Metadata (Python files)"):
+        for file in tqdm(
+            self.python_files,
+            desc="Chunk Metadata (Python files)"
+        ):
             chunks, text = self.python_chunks(
                 file,
                 mcs,
                 seps
             )
             for c in chunks:
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}'] = {}
+                ch_id = f'{file}::{c[0]}_{c[-1]}'
                 tokens = tokenizer(c, text)
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['file_path'] = file
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['start'] = c[0]
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['end'] = c[-1]
-                self.chunk_meta['chunks'][f'{file}::{c[0]}_{c[-1]}']['tokens'] = tokens
+                self.chunk_meta['chunks'][ch_id] = {
+                    'file_path': file,
+                    'start': c[0],
+                    'end': c[-1],
+                    'tokens': tokens
+                }
 
     def postings_and_chunk_stats(self) -> None:
         """Building the inverted index."""
-        for chunk_id, data in tqdm(self.chunk_meta['chunks'].items(),
-                                        desc="Chunks stats and Postings"):
+        for chunk_id, data in tqdm(
+            self.chunk_meta['chunks'].items(),
+            desc="Chunks stats and Postings"
+        ):
             self.chunk_stats[chunk_id] = len(data['tokens'])
             for token in data['tokens']:
                 self.postings[token][chunk_id] += 1
 
-        self.N = len(self.chunk_meta.get('chunks').keys())
+        self.N = len(self.chunk_meta['chunks'].keys())
         values = [v for v in self.chunk_stats.values()]
         self.avgdl = sum(values) / self.N
 

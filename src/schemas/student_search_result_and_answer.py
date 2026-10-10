@@ -7,4 +7,3 @@ class StudentSearchResultsAndAnswer(BaseModel):
     """represents search results with answer."""
     search_results: List[MinimalAnswer]
     k: int
-

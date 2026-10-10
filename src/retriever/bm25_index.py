@@ -51,15 +51,15 @@ class Retriever:
 
     def calculate_bm25_term_score(
         self,
-        term,
+        term: str,
         chunk_id: str,
         tf: float
-    ) -> Any:
+    ) -> float:
         """Calculate the BM25 score for a specific chunk"""
         df = len(self.postings[term])
         dl = len(
             self.chunk_meta['chunks'][chunk_id]['tokens']
-            )
+        )
 
         idf = math.log(1 + (self.N - df + 0.5) / (df + 0.5))
         rsv: float = idf * (
@@ -80,9 +80,12 @@ class Retriever:
                     term, chunk_id, tf
                 )
                 scores[chunk_id] += term_score
-        sorted_scores = dict(sorted(scores.items(),
-            key=lambda item: item[1],
-            reverse=True)
+        sorted_scores = dict(
+            sorted(
+                scores.items(),
+                key=lambda item: item[1],
+                reverse=True
+            )
         )
 
         res: list[dict[str, float]] = []

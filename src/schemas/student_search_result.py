@@ -9,4 +9,3 @@ class StudentSearchResults(BaseModel):
     """represents search results."""
     search_results: List[MinimalSearchResults]
     k: int
-

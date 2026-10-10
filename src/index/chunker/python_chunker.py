@@ -11,7 +11,7 @@ class PythonChunker(Chunker):
 
         Args:
             - line: the line to process and validate.
-        
+
         Returns:
             boolean: True if line respects the boundaries and False otherwise
         """
@@ -64,7 +64,7 @@ class PythonChunker(Chunker):
                     start_section = pending_pos
                     decorators.clear()  # for later usage
                 else:
-                    spans.append((start_section, pos)) 
+                    spans.append((start_section, pos))
                     start_section = pos
             pos += len(line)
 
@@ -79,7 +79,7 @@ class PythonChunker(Chunker):
     ) -> list[int]:
         """
         candidate is a list of accepted cut points from the text
-    
+
         Args:
             span: the tuple of (start, end).
             text: the raw text.
@@ -126,7 +126,7 @@ class PythonChunker(Chunker):
             A list of spans.
         """
         return super().split_by_fixed_size(span, max_chunk_size)
-       
+
     def recursive_splits(
         self,
         span: tuple[int, int],

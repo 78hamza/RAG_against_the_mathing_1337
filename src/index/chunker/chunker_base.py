@@ -8,7 +8,6 @@ external libraries for parsing and clustering.
 
 
 from abc import ABC, abstractmethod
-import tqdm
 
 
 class Chunker(ABC):
@@ -28,7 +27,7 @@ class Chunker(ABC):
         Returns:
             A string of raw data loaded from the file.
         """
-        try: 
+        try:
             with open(self.file_path, 'r') as f:
                 raw_data = f.read()
             return raw_data
@@ -51,7 +50,7 @@ class Chunker(ABC):
             and here where we go to the recursive splitter.
         """
         pass
-    
+
     @abstractmethod
     def get_candidate(
         self,
@@ -91,12 +90,12 @@ class Chunker(ABC):
         """
         The splitter for long chunks, using the recursive character
         text splitter technique.
-    
+
         Args:
             - chunk_ranges: A list of (start, end) ranges.
             - max_chunk_size: the max chunk size of a single chunk.
             - seps: A list of seperators.
-    
+
         Return:
             A new updated list of chunk ranges
             respects the max_chunk_range.
@@ -173,7 +172,7 @@ class Chunker(ABC):
             - max_chunk_size: the max chunk size.
             - seps: the list of separators.
         """
-        out: list[tuple[int,int]] = []
+        out: list[tuple[int, int]] = []
 
         if not seps:
             return self.split_by_fixed_size(span, max_chunk_size)

@@ -9,7 +9,6 @@
 """
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import re
-from typing import Any
 
 
 def generate(
@@ -19,9 +18,9 @@ def generate(
     max_new_tokens: int
 ) -> str:
     input_ids = tokenizer.apply_chat_template(
-    messages,
-    add_generation_prompt=True,
-    return_tensors="pt"
+        messages,
+        add_generation_prompt=True,
+        return_tensors="pt"
     )['input_ids']
 
     input_length = input_ids.shape[1]

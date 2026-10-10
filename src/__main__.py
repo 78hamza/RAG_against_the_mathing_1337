@@ -28,8 +28,8 @@ The philosophie here for files management:
     We have files created at developement and other files provided from
     the user or the CLI.
     generally for the dataset files and the corpus data are created and
-    accessed during the run time, for the commands like search_data or answer_dataset,
-    these files are user responsability to manage them.
+    accessed during the run time, for the commands like search_data or
+    answer_dataset, these files are user responsability to manage them.
 """
 from json.decoder import JSONDecodeError
 
@@ -145,7 +145,7 @@ def students_question_answer(
 
     res = [
         re.sub(r'<think>.*?</think>', '',
-                text, flags=re.DOTALL).strip()
+               text, flags=re.DOTALL).strip()
         for text in decoded_output
     ]
     return " ".join(res)
@@ -180,7 +180,7 @@ def load_embedded_index(
     embedded_index_path: str
 ) -> dict[str, list[np.ndarray]]:
     with open(embedded_index_path, 'r') as f:
-        data = json.load(f)
+        data: dict[str, list[np.ndarray]] = json.load(f)
     return data
 
 
@@ -253,7 +253,7 @@ class Main:
             )
             self._embedding_model = embedding_model
         return self._embedding_model
-    
+
     @property
     def load_tokenizer(self) -> AutoTokenizer:
         if not self._tokenizer:
@@ -270,10 +270,10 @@ class Main:
         SEPS: list[str] = ['\n\n', '\n', ' ']
 
         if max_chunk_size <= 0:
-        	raise ValueError(
-         	"max_chunk_size must be positive valide integer up to 0!"
-         )
- 
+            raise ValueError(
+                "max_chunk_size must be positive valide integer up to 0!"
+            )
+
         if not os.path.exists(FactoryFiles.CORPUS_PATH.value):
             raise FileExistsError(
                 f"Path: <{FactoryFiles.CORPUS_PATH.value}> Not exist. "
@@ -292,7 +292,7 @@ class Main:
         indexer.chunk_meta_generate(
             SEPS,
             max_chunk_size
-            )
+        )
 
         indexer.postings_and_chunk_stats()
 
@@ -309,12 +309,12 @@ class Main:
                 self.load_chunk_meta
             )
             embedded_model = self.load_embedded_model
-            indexer = EmbeddedIndexer(
+            embedded_indexer = EmbeddedIndexer(
                 embedded_model,
                 chunk_meta,
                 processed_path
             )
-            indexer.index()
+            embedded_indexer.index()
 
         if embedded:
             msg: str = "Indexing Done! with embedded indexes (bonus version!)"
@@ -364,7 +364,9 @@ class Main:
                     "Please do the embedding indexing first!"
                 )
             embedded_model = self.load_embedded_model
-            embedded_index: dict[str, list[np.ndarray]] = self.load_embedded_index
+            embedded_index: dict[str, list[np.ndarray]] = (
+                self.load_embedded_index
+            )
 
             searcher: SemanticSearch = SemanticSearch(
                 embedded_model,
@@ -372,7 +374,7 @@ class Main:
             )
             return (
                 semantic_search(
-                	searcher,
+                    searcher,
                     query,
                     k
                 )
@@ -427,16 +429,18 @@ class Main:
                     "Please do the embedding indexing first!"
                 )
 
-            embedded_model = self.load_embedded_model
-            embedded_index: dict[str, list[np.ndarray]] = self.load_embedded_index
+            hybrid_embedded_model = self.load_embedded_model
+            hybrid_embedded_index: dict[str, list[np.ndarray]] = (
+                self.load_embedded_index
+            )
 
-            searcher: SemanticSearch = SemanticSearch(
-                embedded_model,
-                embedded_index
+            hybrid_searcher: SemanticSearch = SemanticSearch(
+                hybrid_embedded_model,
+                hybrid_embedded_index
             )
             dense_scores: list[dict[str, float]] = (
                 semantic_search(
-                    searcher,
+                    hybrid_searcher,
                     query,
                     k
                 )
@@ -450,12 +454,12 @@ class Main:
             return sparse_scores
 
     def search_dataset(
-    self,
-    dataset_path: str,
-	k: int,
-	save_directory: str,
-	semantic: bool = False,
-	hybrid: bool = False
+        self,
+        dataset_path: str,
+        k: int,
+        save_directory: str,
+        semantic: bool = False,
+        hybrid: bool = False
     ) -> str:
         """
         Run search over a whole dataset and write a
@@ -490,16 +494,18 @@ class Main:
         if not os.path.exists(save_directory):
             os.makedirs(save_directory)
 
-        output_path = os.path.join(save_directory,
-            "student_search_result.json")
+        output_path = os.path.join(
+            save_directory,
+            "student_search_result.json"
+        )
 
         # loading the doc
         # the format should respect this form:
-            #   "rag_questions": [
-              # {
-              #   "question_id": "189c8b8a-e59c-4fca-92ad-c02df42cbe40",
-              #   "question": "What activation formats does the fused batched MoE layer return in vLLM?"
-              # },
+        #   "rag_questions": [
+        # {
+        #   "question_id": "189c8b8a-e59c-4fca-92ad-c02df42cbe40",
+        #   "question": "What activation formats does the fused batched MoE layer return in vLLM?"  # noqa: E501
+        # },
 
         with open(input_path, 'r') as f:
             questions = json.load(f)
@@ -518,9 +524,9 @@ class Main:
                 ch_id = x[0][0]
                 if ch_id not in chunk_meta['chunks']:
                     raise KeyError(
-                 "chunk_id not found in the database."
-                  "You must index again."
-                 )
+                        "chunk_id not found in the database."
+                        "You must index again."
+                    )
                 file_path = chunk_meta['chunks'][ch_id].get('file_path')
                 start = chunk_meta['chunks'][ch_id].get('start')
                 end = chunk_meta['chunks'][ch_id].get('end')
@@ -575,11 +581,11 @@ class Main:
         return f"Saved student_search_results to {output_path}"
 
     def answer(
-    self,
-    query: str,
-    k: int,
-    semantic: bool = False,
-    hybrid: bool = False
+        self,
+        query: str,
+        k: int,
+        semantic: bool = False,
+        hybrid: bool = False
     ) -> str:
         """
         Answer a single query using the retrieved context.
@@ -662,13 +668,15 @@ class Main:
         if not os.path.exists(save_directory):
             os.makedirs(save_directory)
 
-        output_path = os.path.join(save_directory,
-            "student_search_answer_result.json")
+        output_path = os.path.join(
+            save_directory,
+            "student_search_answer_result.json"
+        )
 
         # load questions
         with open(input_path, 'r') as f:
             student_search_result = StudentSearchResults(
-            **json.load(f)
+                **json.load(f)
             )
 
         search_results = student_search_result.search_results
@@ -709,7 +717,7 @@ class Main:
         res: dict[str, Any] = {"search_results": []}
 
         for i in st_search_results_and_answer.search_results:
-            raw = {}
+            raw: dict[str, Any] = {}
             raw['question_id'] = (
                 i.question_id
             )
@@ -791,10 +799,12 @@ class Main:
                 )
                 student_minimal_sources.append(m_source)
 
-            minimal_search_results: MinimalSearchResults = MinimalSearchResults(
-                question_id=qu_id,
-                question=question,
-                retrieved_sources=student_minimal_sources
+            minimal_search_results: MinimalSearchResults = (
+                MinimalSearchResults(
+                    question_id=qu_id,
+                    question=question,
+                    retrieved_sources=student_minimal_sources
+                )
             )
             search_results.append(minimal_search_results)
 
@@ -837,14 +847,26 @@ class Main:
         )
         top_k_values: list[int] = [1, 3, 5, 10]
         recalls: list[float] = [
-            rag_metrics_recall(rag_dataset,
-                student_search_result, top_k_values[0]),
-                rag_metrics_recall(rag_dataset,
-                student_search_result, top_k_values[1]),
-                rag_metrics_recall(rag_dataset,
-                student_search_result, top_k_values[2]),
-                rag_metrics_recall(rag_dataset,
-                student_search_result, top_k_values[3]),
+            rag_metrics_recall(
+                rag_dataset,
+                student_search_result,
+                top_k_values[0]
+            ),
+            rag_metrics_recall(
+                rag_dataset,
+                student_search_result,
+                top_k_values[1]
+            ),
+            rag_metrics_recall(
+                rag_dataset,
+                student_search_result,
+                top_k_values[2]
+            ),
+            rag_metrics_recall(
+                rag_dataset,
+                student_search_result,
+                top_k_values[3]
+            ),
         ]
 
         recalls_hashmap: dict[str, float] = {}
@@ -855,7 +877,7 @@ class Main:
             print(f"Recall@{k}: {v:.2f}%")
 
 
-def main():
+def main() -> None:
     try:
         fire.Fire(Main)
     except (
@@ -867,6 +889,7 @@ def main():
         JSONDecodeError
     ) as e:
         print(f"ERORR -> {e}")
+
 
 if __name__ == "__main__":
     main()

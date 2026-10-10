@@ -90,8 +90,9 @@ class MarkdownChunker(Chunker):
             max_chunk_size: the max chunk size.
             seps: the list of separators.
         """
-        return super().recursive_splits(span, text, max_chunk_size,
-            seps)
+        return super().recursive_splits(
+            span, text, max_chunk_size, seps
+        )
 
     def document_structure_based_splitter(self) -> list[tuple[int, int]]:
         """

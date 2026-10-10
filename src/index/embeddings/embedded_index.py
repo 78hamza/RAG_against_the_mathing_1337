@@ -38,7 +38,8 @@ class EmbeddedIndexer:
         Returns:
             A list of floats as vector
         """
-        return self.model.encode(chunk)
+        vector: np.ndarray = self.model.encode(chunk)
+        return vector
 
     def index(self) -> None:
         """
@@ -47,7 +48,8 @@ class EmbeddedIndexer:
         """
         res: dict[str, list[float]] = {}
 
-        for ch_id, v in tqdm(self.chunks['chunks'].items(),
+        for ch_id, v in tqdm(
+            self.chunks['chunks'].items(),
             desc="Chunks Embeddings"
         ):
             file_path: str = v['file_path']
@@ -63,8 +65,10 @@ class EmbeddedIndexer:
 
         # write the results
         with open(
-            os.path.join(self.output_director,
-                "embedded_index.json"),
+            os.path.join(
+                self.output_director,
+                "embedded_index.json"
+            ),
             'w'
         ) as f:
             json.dump(res, f, indent=4)

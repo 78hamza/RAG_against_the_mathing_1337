@@ -35,7 +35,7 @@ reply:'I am only responsible to answer questions about vLLM.'
 
     messages: list[dict[str, str]] = []
 
-    buffer = 50 # for model tokenizer special tokens
+    buffer = 50  # for model tokenizer special tokens
     instru_input_ids_sum = len(tokenizer.encode(instruction))
     question_input_ids_sum = len(tokenizer.encode(question))
 
@@ -51,11 +51,12 @@ reply:'I am only responsible to answer questions about vLLM.'
         c_input_ids_len = len(tokenizer.encode(c))
         if (actual_len + c_input_ids_len) < available_size:
             valid_chunks.append(c)
-            actual_len += (c_input_ids_len + 1) # +1 for the newline character
+            # +1 for the newline character
+            actual_len += (c_input_ids_len + 1)
         else:
             break
-    
-    context_string: str = "\n".join(valid_chunks) 
+
+    context_string: str = "\n".join(valid_chunks)
 
     messages = [
         {"role": "system", "content": instruction},

@@ -1,5 +1,7 @@
 from src.schemas.answered_and_unanswered import AnsweredQuestion
-from src.schemas.minimal_search_result_and_minimal_answer import MinimalSearchResults
+from src.schemas.minimal_search_result_and_minimal_answer import (
+    MinimalSearchResults
+)
 from src.schemas.minimal_source import MinimalSource
 from src.schemas.rag_dataset import RagDataset
 from src.schemas.student_search_result import StudentSearchResults
@@ -38,8 +40,12 @@ def rag_metrics_recall(
     Returns:
         Percent value.
     """
-    answered_questions: list[AnsweredQuestion] = rag_dataset.rag_questions
-    search_results: list[MinimalSearchResults] = st_search_results.search_results
+    answered_questions: list[AnsweredQuestion] = (
+        rag_dataset.rag_questions
+    )
+    search_results: list[MinimalSearchResults] = (
+        st_search_results.search_results
+    )
 
     hit_hashmap: dict[str, str] = {}
     for i in search_results:
@@ -55,12 +61,20 @@ def rag_metrics_recall(
 
         validated_sources: list[MinimalSource] = []
         for source in ground_truth_sources:
-            matched_file_paths = [s for s in retrieved_sources[:top_k]
-                if s.file_path == source.file_path]
+            matched_file_paths = [
+                s for s in retrieved_sources[:top_k]
+                if s.file_path == source.file_path
+            ]
             for m_source in matched_file_paths:
                 iou = iou_calculation(
-                    (m_source.first_character_index, m_source.last_character_index),
-                    (source.first_character_index, source.last_character_index)
+                    (
+                        m_source.first_character_index,
+                        m_source.last_character_index
+                    ),
+                    (
+                        source.first_character_index,
+                        source.last_character_index
+                    )
                 )
                 if iou <= 0.05:
                     continue
@@ -71,14 +85,10 @@ def rag_metrics_recall(
         else:
             hit_hashmap[qu_id] = "hit"
 
-
     # recall calcualtion
-    hit_questions = [v for _, v in hit_hashmap.items()
-        if v == "hit"]
+    hit_questions = [
+        v for _, v in hit_hashmap.items()
+        if v == "hit"
+    ]
     recall = len(hit_questions) / len(hit_hashmap)
     return recall * 100
-
-            
-            
-        
-    

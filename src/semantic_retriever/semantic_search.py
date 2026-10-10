@@ -1,6 +1,5 @@
 from sentence_transformers import SentenceTransformer
 import numpy as np
-import json
 
 
 class SemanticSearch:
@@ -10,7 +9,7 @@ class SemanticSearch:
         embedded_index: dict[str, list[np.ndarray]]
     ) -> None:
         self._model: SentenceTransformer = embedded_model
-        self.embedded_index: dict[str, np.ndarray] = embedded_index
+        self.embedded_index: dict[str, list[np.ndarray]] = embedded_index
 
     def cosine_sim_score(
         self,

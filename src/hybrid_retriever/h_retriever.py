@@ -15,7 +15,7 @@ def ranked_list_mapper(
     return res
 
 
-def rrf(rank: int, k=60) -> float:
+def rrf(rank: int, k: int = 60) -> float:
     return (
         1 / (k + rank)
     )
@@ -31,11 +31,14 @@ def hybrid_retriever(
     by using the RRF fusion formula.
 
     Args:
-        sparse_list: the parse (BM25 scorer) ranked list maps each chunk_id with its score.
-        dense_list: the dense (semantic search) ranked list maps each chunk_id with its score.
+        sparse_list: the parse (BM25 scorer) ranked list maps
+            each chunk_id with its score.
+        dense_list: the dense (semantic search) ranked list maps
+            each chunk_id with its score.
 
     Returns:
-        A new uniform ranked list fused by the two sparse and dense ranked lists.
+        A new uniform ranked list fused by the two sparse and dense
+        ranked lists.
     """
     rrf_score_res: dict[str, float] = {}
 
