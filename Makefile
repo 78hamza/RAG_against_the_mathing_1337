@@ -91,7 +91,7 @@ debug:
 	uv run $(PYTHON) -m pdb -m $(SRC) --model_name=$(MODEL) --embedding_model_name=$(EMBEDDING_MODEL)
 
 api:
-	uv run uvicorn src.api.app:app
+	uv run uvicorn src.api.app:app --port=8082
 
 clean:
 	rm -rf __pycache__ .mypy_cache .pytest_cache
