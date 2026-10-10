@@ -46,7 +46,7 @@ search:
 		--model_name=$(MODEL) \
 		--embedding_model_name=$(EMBEDDING_MODEL) \
 		search \
-		--query="$(QUERY)" \
+		--query=$(QUERY) \
 		--k=$(K) \
 		$(if $(filter true,$(SEMANTIC)),--semantic) \
 		$(if $(filter true,$(HYBRID)),--hybrid)
@@ -67,7 +67,7 @@ answer:
 		--model_name=$(MODEL) \
 		--embedding_model_name=$(EMBEDDING_MODEL) \
 		answer \
-		--query="$(QUERY)" \
+		--query=$(QUERY) \
 		--k=$(K) \
 		$(if $(filter true,$(SEMANTIC)),--semantic) \
 		$(if $(filter true,$(HYBRID)),--hybrid)
