@@ -169,6 +169,10 @@ class Chunker(ABC):
         """
         out: list[tuple[int,int]] = []
 
+        start, end = span
+        if start >= end:
+            return []
+
         if not seps:
             return self.split_by_fixed_size(span, max_chunk_size)
         spans = self.splitter(span, text, max_chunk_size, seps)
@@ -200,9 +204,12 @@ class Chunker(ABC):
             - max_chunk_size: the ceil of the max chunk size.
             - seps: A list of seperators needed in the second mechanisme.
         """
-        final_chunks: list[tuple[int, int]] = []
 
         text = self.load_raw_data
+        if not text:
+            return []
+
+        final_chunks: list[tuple[int, int]] = []
         document_based_chunks = self.document_structure_based_splitter()
         if not document_based_chunks:
             return []
