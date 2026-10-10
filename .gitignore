@@ -11,5 +11,4 @@ wheels/
 .venv
 data/output
 data/processed
-data/raw
 attachement/
