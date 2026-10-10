@@ -137,22 +137,16 @@ class Chunker(ABC):
         Returns:
             A list of spans.
         """
-        sps: list[tuple[int, int]] = []
+        chunks: list[tuple[int, int]] = []
 
-        start, end = span[0], span[1]
-        if start == end:
-            return sps
+        start, end = span
 
-        while True:
-            next_stop = start + max_chunk_size
-            if next_stop <= end:
-                sps.append((start, next_stop))
-                start = next_stop
-            else:
-                next_stop = end
-                sps.append((start, next_stop))
-                break
-        return sps
+        while start < end:
+            next_stop = min((start + max_chunk_size), end)
+            chunks.append((start, next_stop))
+            start = next_stop
+
+        return chunks
 
     @abstractmethod
     def recursive_splits(
@@ -173,6 +167,10 @@ class Chunker(ABC):
             - seps: the list of separators.
         """
         out: list[tuple[int, int]] = []
+
+        start, end = span
+        if start >= end:
+            return []
 
         if not seps:
             return self.split_by_fixed_size(span, max_chunk_size)
@@ -205,9 +203,12 @@ class Chunker(ABC):
             - max_chunk_size: the ceil of the max chunk size.
             - seps: A list of seperators needed in the second mechanisme.
         """
-        final_chunks: list[tuple[int, int]] = []
 
         text = self.load_raw_data
+        if not text:
+            return []
+
+        final_chunks: list[tuple[int, int]] = []
         document_based_chunks = self.document_structure_based_splitter()
         if not document_based_chunks:
             return []

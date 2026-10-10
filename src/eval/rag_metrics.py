@@ -40,9 +40,10 @@ def rag_metrics_recall(
     Returns:
         Percent value.
     """
-    answered_questions: list[AnsweredQuestion] = (
-        rag_dataset.rag_questions
-    )
+    answered_questions: list[AnsweredQuestion] = [
+        q for q in rag_dataset.rag_questions
+        if isinstance(q, AnsweredQuestion)
+    ]
     search_results: list[MinimalSearchResults] = (
         st_search_results.search_results
     )
@@ -60,10 +61,10 @@ def rag_metrics_recall(
                 ground_truth_sources.extend(source.sources)
 
         validated_sources: list[MinimalSource] = []
-        for source in ground_truth_sources:
+        for gt_source in ground_truth_sources:
             matched_file_paths = [
                 s for s in retrieved_sources[:top_k]
-                if s.file_path == source.file_path
+                if s.file_path == gt_source.file_path
             ]
             for m_source in matched_file_paths:
                 iou = iou_calculation(
@@ -72,8 +73,8 @@ def rag_metrics_recall(
                         m_source.last_character_index
                     ),
                     (
-                        source.first_character_index,
-                        source.last_character_index
+                        gt_source.first_character_index,
+                        gt_source.last_character_index
                     )
                 )
                 if iou <= 0.05:

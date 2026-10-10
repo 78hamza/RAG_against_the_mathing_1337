@@ -45,7 +45,8 @@ from src.generation.generate import generate
 
 from src.schemas.minimal_source import MinimalSource
 from src.schemas.answered_and_unanswered import (
-    AnsweredQuestion
+    AnsweredQuestion,
+    UnansweredQuestion
 )
 from src.schemas.minimal_search_result_and_minimal_answer import (
     MinimalSearchResults
@@ -69,7 +70,7 @@ from tqdm import tqdm
 from enum import Enum
 import json
 import os
-from typing import Any
+from typing import Any, cast
 import numpy as np
 
 
@@ -217,9 +218,9 @@ class Main:
     ) -> None:
         self.model: str = model_name
         self.embedding_model_name: str = embedding_model_name
-        self._llm: AutoModelForCausalLM = None
-        self._embedding_model: SentenceTransformer = None
-        self._tokenizer: AutoTokenizer = None
+        self._llm: AutoModelForCausalLM | None = None
+        self._embedding_model: SentenceTransformer | None = None
+        self._tokenizer: AutoTokenizer | None = None
         self.chunk_meta: dict[str, dict[str, Any]] = {}
         self.embedded_index: dict[str, list[np.ndarray]] = {}
 
@@ -843,8 +844,12 @@ class Main:
             rag_questions.append(answered_question)
 
         rag_dataset = RagDataset(
-            rag_questions=rag_questions
+            rag_questions=cast(
+                list[AnsweredQuestion | UnansweredQuestion],
+                rag_questions
+            )
         )
+
         top_k_values: list[int] = [1, 3, 5, 10]
         recalls: list[float] = [
             rag_metrics_recall(
